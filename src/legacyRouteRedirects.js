@@ -261,7 +261,7 @@ export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
 );
 
 export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
-  "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए-जर्मनी-में-पढ़ाई-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें":
+  "learn-german-language-in-germany-for-indian-students":
     "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए?-जर्मनी-में-पढ़ाई,-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें",
   "top-3-french-class-checks-in-delhi-for-gurgaon-learners":
     "french-language-classes-in-delhi:-3-checks-for-gurgaon-learners",
@@ -273,9 +273,15 @@ export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
     "overseas-jobs-or-remote-work:-which-fits-your-career-in-delhi",
 });
 
+const HINDI_GERMAN_BLOG_SLUG =
+  BLOG_CONTENT_SLUG_ALIASES["learn-german-language-in-germany-for-indian-students"];
+const HINDI_GERMAN_LEGACY_SLUG = HINDI_GERMAN_BLOG_SLUG.replace(/[?,]/g, "");
+
 export const LEGACY_BLOG_SLUG_REDIRECTS = Object.freeze({
-  "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए?-जर्मनी-में-पढ़ाई,-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें":
-    "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए-जर्मनी-में-पढ़ाई-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें",
+  [HINDI_GERMAN_BLOG_SLUG]:
+    "learn-german-language-in-germany-for-indian-students",
+  [HINDI_GERMAN_LEGACY_SLUG]:
+    "learn-german-language-in-germany-for-indian-students",
   "how-to-choose-french-classes-in-delhi-ncr-for-your-studies":
     "french-classes-in-delhi-ncr-for-study-new-delhi",
   "overseas-jobs-or-remote-work:-which-fits-your-career-in-delhi":
