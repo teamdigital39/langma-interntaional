@@ -17,6 +17,17 @@ import {
 } from "../../blogContentFormatting.js";
 import "./BlogUI.css";
 
+// Article-only recovery; SEO metadata and route generation remain unchanged.
+const GERMAN_INDIA_ARTICLE = Object.freeze({
+  "id": 109,
+  "slug": "learn-german-language-in-germany-for-indian-students",
+  "apiSlug": "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए?-जर्मनी-में-पढ़ाई,-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें",
+  "title": "भारतीय छात्रों को जर्मन भाषा क्यों सीखनी चाहिए? जर्मनी में पढ़ाई, नौकरी और करियर के अवसरों के बारे में जानें",
+  "description": "Dreaming of studying or working in Germany? Learn how German language skills can open doors to Ausbildung, higher education, international careers, and permanent residency opportunities with Langma International.",
+  "image": "https://api.langmainternational.com/public/normal_images/1796023966.png",
+  "contentUrl": "/blog-content/learn-german-language-in-germany-for-indian-students.html"
+});
+
 const BlogDetailPage = () => {
   const { slug: routeSlug = "" } = useParams();
   let slug = routeSlug;
@@ -29,7 +40,8 @@ const BlogDetailPage = () => {
     BLOG_CONTENT_SLUG_ALIASES[slug] ||
     BLOG_CONTENT_SLUG_ALIASES[routeSlug] ||
     slug;
-  const localFallback = getLocalBlogFallback(slug);
+  const localFallback = getLocalBlogFallback(slug) ||
+    (slug === GERMAN_INDIA_ARTICLE.slug ? GERMAN_INDIA_ARTICLE : null);
   const isJlptNatTestArticle =
     getBlogPublicSlug(slug) === JLPT_NAT_TEST_BLOG_SLUG;
   const [blog, setBlog] = useState(null);
