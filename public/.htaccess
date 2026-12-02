@@ -349,7 +349,6 @@ RewriteRule ^french\ language\ institute/?$ /online-french-language-course/ [R=3
 RewriteRule ^french\.aspx/?$ /online-french-language-course/ [R=301,L,NE]
 RewriteRule ^german\ language\ course/?$ /online-german-language-course/ [R=301,L,NE]
 RewriteRule ^online-Russian-language-course/?$ /online-russian-language-course/ [R=301,L,NE]
-RewriteRule ^blog/comprendre-l'importance-de-la-langue-hindi-:-un-pont-pour-relier/?$ /blog/comprendre-l'importance-de-la-langue-hindi-:-un-pont-pour-relier/ [R=301,L,NE]
 RewriteRule ^sinhala-language\ institute/?$ /sinhala-language-course/ [R=301,L,NE]
 
 RewriteCond %{REQUEST_URI} ^/api/ [NC]
