@@ -247,8 +247,6 @@ const routes = `
 /46/general-japanese-language-programme /online-japanese-language-course
 /201/general-pashto-language-course /course-details/dari-pashto-language-online-course/general-pashto-language-course
 /124/indonesian-language /course-details/indonesian-language-course/indonesian-language
-/blog/രണ്ടാംഭാഷപഠിക്കുന്നതിന്റെപ്രാധാന്യം /blog/the-importance-of-learning-second-language
-/blog/l’histoire-de-la-langue-allemande /blog
 /110/celi-exam-preparation /online-italian-language-course
 /189/korean-language-summer-programme /online-korean-language-courses
 /215/hebrew-for-attache /course-details/hebrew-language-course/hebrew-for-attache
