@@ -249,6 +249,26 @@ const routes = `
 /124/indonesian-language /course-details/indonesian-language-course/indonesian-language
 /blog/രണ്ടാംഭാഷപഠിക്കുന്നതിന്റെപ്രാധാന്യം /blog/the-importance-of-learning-second-language
 /blog/l’histoire-de-la-langue-allemande /blog
+/110/celi-exam-preparation /online-italian-language-course
+/189/korean-language-summer-programme /online-korean-language-courses
+/215/hebrew-for-attache /course-details/hebrew-language-course/hebrew-for-attache
+/240/french-exam-dfp /course-details/online-french-language-course/french-exam-dfp
+/241/french-exam-dcl /course-details/online-french-language-course/french-exam-dcl
+/50/jlpt-exam-prepration /online-japanese-language-course
+/63/french-language-course-for-healthcare-providers /course-details/online-french-language-course/french-language-course-for-healthcare-providers
+/best thai language institute in india /thai-language-courses
+/blog/overseas-jobs-or-remote-work:-which-fits-your-career-in-delhi /blog/overseas-jobs-vs-remote-work-career-guidance-in-delhi
+/course-details/online-korean-language-courses/general-korean-language /online-korean-language-courses
+/course-details/online-korean-language-courses/learn-korean-at-langma /online-korean-language-courses
+/course-details/online-portuguese-classes/learn-portuguese-at-langma /online-portuguese-classes
+/course-details/online-portuguese-classes/portuguese-for-attache /online-portuguese-classes
+/course-details/online-portuguese-classes/portuguese-for-conversation-course /online-portuguese-classes
+/course-details/online-portuguese-classes/portuguese-language-course-for-healthcare-providers /online-portuguese-classes
+/course-details/online-russian-language-course/russian-language-course-for-professionals /online-russian-language-course
+/course-details/online-spanish-language-courses/spanish-for-attache /online-spanish-language-courses
+/course-details/online-spanish-language-courses/spanish-language-course-for-professionals /online-spanish-language-courses
+/french.aspx /online-french-language-course
+/german language course /online-german-language-course
 `.trim();
 
 export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
