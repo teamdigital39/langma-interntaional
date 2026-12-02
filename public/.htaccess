@@ -80,8 +80,6 @@ RewriteRule ^71/hindi-for-attache-course/?$ /course-details/hindi-language-class
 RewriteRule ^46/general-japanese-language-programme/?$ /online-japanese-language-course/ [R=301,L,NE]
 RewriteRule ^201/general-pashto-language-course/?$ /course-details/dari-pashto-language-online-course/general-pashto-language-course/ [R=301,L,NE]
 RewriteRule ^124/indonesian-language/?$ /course-details/indonesian-language-course/indonesian-language/ [R=301,L,NE]
-RewriteRule ^blog/രണ്ടാംഭാഷപഠിക്കുന്നതിന്റെപ്രാധാന്യം/?$ /blog/the-importance-of-learning-second-language/ [R=301,L,NE]
-RewriteRule ^blog/l’histoire-de-la-langue-allemande/?$ /blog/ [R=301,L,NE]
 RewriteRule ^gallery/?$ /success-stories/ [R=301,L,NE]
 RewriteRule ^gallery\.aspx/?$ /success-stories/ [R=301,L,NE]
 RewriteRule ^arabic\.aspx/?$ /arabic-language-online-course/ [R=301,L,NE]
