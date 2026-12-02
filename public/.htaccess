@@ -26,7 +26,7 @@ RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:32/german-for-profes
 RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:44/general-baltic-languages|67/teaching-french-as-a-foreign-language|64/french-language-course-for-kids|119/general-burmese-language|14/english-for-everyone-language-program|24/german-language|181/konkani-language-programme-|20/teachers-training-programme-language-program|9/english-for-academics-language-program|127/general-mandarin-language-course)/?$ [NC,OR]
 RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:japanese\+language\+course|burmese\+language\+course|foreign-language-courses-in-sri-lanka|courses\.aspx|dutch-language-proficiency-test|study-international|spanish|contact\.aspx|korean\.aspx|spanish\.aspx|italian-language|chinese\.aspx)/?$ [NC,OR]
 RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:malaysiya|japanese|online-russian-language-cour|online-german-classest|portuguese-language|english\.aspx|dutch-language-courserenc|german-language-program|burmese|korean-language|online\+urdu\+language\+course)/?$ [NC,OR]
-RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:online-italian-lang|japanese-language-language-program|russia-medical)/?$ [NC,OR]
+RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:online-italian-lang|japanese-language-language-program|russia-medical)/?$ [NC]
 RewriteCond %{HTTP_HOST} ^api\.langmainternational\.com$ [NC]
 RewriteRule ^ https://www.langmainternational.com%{REQUEST_URI} [R=301,L,NE]
 
@@ -349,7 +349,7 @@ RewriteRule ^french\ language\ institute/?$ /online-french-language-course/ [R=3
 RewriteRule ^french\.aspx/?$ /online-french-language-course/ [R=301,L,NE]
 RewriteRule ^german\ language\ course/?$ /online-german-language-course/ [R=301,L,NE]
 RewriteRule ^online-Russian-language-course/?$ /online-russian-language-course/ [R=301,L,NE]
-RewriteRule ^blog/comprendre-l'importance-de-la-langue-hindi-:-un-pont-pour-relier/?$ /blog/comprendre-l%27importance-de-la-langue-hindi-:-un-pont-pour-relier/ [R=301,L,NE]
+RewriteRule ^blog/comprendre-l'importance-de-la-langue-hindi-:-un-pont-pour-relier/?$ /blog/comprendre-l'importance-de-la-langue-hindi-:-un-pont-pour-relier/ [R=301,L,NE]
 RewriteRule ^sinhala-language\ institute/?$ /sinhala-language-course/ [R=301,L,NE]
 
 RewriteCond %{REQUEST_URI} ^/api/ [NC]
