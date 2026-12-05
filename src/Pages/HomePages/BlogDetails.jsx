@@ -9,11 +9,22 @@ import {
 } from "../../legacyRouteRedirects.js";
 import "./BlogUI.css";
 
+// Preserve the published article when its CMS detail URL cannot be loaded.
+const GERMAN_INDIA_ARTICLE = Object.freeze({
+  "id": 109,
+  "slug": "learn-german-language-in-germany-for-indian-students",
+  "title": "भारतीय छात्रों को जर्मन भाषा क्यों सीखनी चाहिए? जर्मनी में पढ़ाई, नौकरी और करियर के अवसरों के बारे में जानें",
+  "description": "Dreaming of studying or working in Germany? Learn how German language skills can open doors to Ausbildung, higher education, international careers, and permanent residency opportunities with Langma International.",
+  "image": "https://api.langmainternational.com/public/normal_images/1796023966.png",
+  "contentUrl": "/blog-content/learn-german-language-in-germany-for-indian-students.html"
+});
+
 const stripHtml = (value = "") =>
   value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
+  const isGermanIndiaArticle = slug === GERMAN_INDIA_ARTICLE.slug;
   const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
   const [blog, setBlog] = useState(null);
   const [recentBlogs, setRecentBlogs] = useState([]);
@@ -21,8 +32,34 @@ const BlogDetailPage = () => {
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const fetchBlogDetail = async () => {
+      setLoading(true);
+      setBlog(null);
+      setRecentBlogs([]);
+      setUnavailable(false);
       try {
+        if (isGermanIndiaArticle) {
+          const response = await fetch(GERMAN_INDIA_ARTICLE.contentUrl);
+          if (!response.ok) throw new Error(`Saved article request failed (${response.status})`);
+          const content = await response.text();
+          if (!content.trim() || /^\s*(?:<!doctype|<html)/i.test(content)) {
+            throw new Error("The saved article did not return an HTML fragment");
+          }
+          if (!active) return;
+          setBlog({ ...GERMAN_INDIA_ARTICLE, content });
+          setLoading(false);
+          try {
+            const recentResponse = await fetch(`${API_BASE}/api/home`);
+            if (recentResponse.ok) {
+              const recent = await recentResponse.json();
+              if (active) setRecentBlogs((recent.blogs || []).filter(item => item.id !== 107));
+            }
+          } catch {
+            // Related articles are optional.
+          }
+          return;
+        }
         const response = await fetch(
           `${API_BASE}/api/blog-detail/${encodeURIComponent(contentSlug)}`
         );
@@ -32,6 +69,7 @@ const BlogDetailPage = () => {
         }
 
         const result = await response.json();
+        if (!active) return;
         if (!result?.data) {
           setUnavailable(true);
           return;
@@ -40,15 +78,17 @@ const BlogDetailPage = () => {
         setBlog(result.data);
         setRecentBlogs(result.recentBlog || []);
       } catch (error) {
+        if (!active) return;
         console.error("Error fetching blog:", error);
         setUnavailable(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     if (contentSlug) fetchBlogDetail();
-  }, [contentSlug]);
+    return () => { active = false; };
+  }, [contentSlug, isGermanIndiaArticle]);
 
   const legacyCanonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug];
   if (legacyCanonicalSlug) {
@@ -102,7 +142,7 @@ const BlogDetailPage = () => {
 
   return (
     <main className="langma-blog-ui blog-detail-ui min-h-screen bg-[#F6FAF9] text-[#0F2A44]">
-      <Helmet>
+      {!isGermanIndiaArticle && <Helmet>
         <title>{blog.title} | Langma International</title>
         <meta name="description" content={metaDescription} />
         <link rel="canonical" href={canonicalUrl} />
@@ -111,7 +151,7 @@ const BlogDetailPage = () => {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:type" content="article" />
         {blog.image && <meta property="og:image" content={blog.image} />}
-      </Helmet>
+      </Helmet>}
       <section className="relative isolate overflow-hidden bg-[#0F2A44]">
         {blog.image && (
           <img
