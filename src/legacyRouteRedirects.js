@@ -279,6 +279,8 @@ export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
 );
 
 export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
+  "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips":
+    "topik-exam:-syllabus,-exam-pattern,-passing-marks-and-preparation-tips",
   "learn-german-language-in-germany-for-indian-students":
     "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए?-जर्मनी-में-पढ़ाई,-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें",
   "top-3-french-class-checks-in-delhi-for-gurgaon-learners":
@@ -296,6 +298,8 @@ const HINDI_GERMAN_BLOG_SLUG =
 const HINDI_GERMAN_LEGACY_SLUG = HINDI_GERMAN_BLOG_SLUG.replace(/[?,]/g, "");
 
 export const LEGACY_BLOG_SLUG_REDIRECTS = Object.freeze({
+  "topik-exam:-syllabus,-exam-pattern,-passing-marks-and-preparation-tips":
+    "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips",
   [HINDI_GERMAN_BLOG_SLUG]:
     "learn-german-language-in-germany-for-indian-students",
   [HINDI_GERMAN_LEGACY_SLUG]:
