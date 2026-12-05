@@ -1,49 +1,20 @@
 import API_BASE from "../../config.js";
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight } from "lucide-react";
 import {
   BLOG_CONTENT_SLUG_ALIASES,
   LEGACY_BLOG_SLUG_REDIRECTS,
 } from "../../legacyRouteRedirects.js";
-import {
-  getLocalBlogFallback,
-  getBlogArticlePath,
-  getBlogPublicSlug,
-} from "../../blogFallbacks.js";
-import {
-  formatJpExamBlogContent,
-  JLPT_NAT_TEST_BLOG_SLUG,
-} from "../../blogContentFormatting.js";
 import "./BlogUI.css";
 
-// Article-only recovery; SEO metadata and route generation remain unchanged.
-const GERMAN_INDIA_ARTICLE = Object.freeze({
-  "id": 109,
-  "slug": "learn-german-language-in-germany-for-indian-students",
-  "apiSlug": "भारतीय-छात्रों-को-जर्मन-भाषा-क्यों-सीखनी-चाहिए?-जर्मनी-में-पढ़ाई,-नौकरी-और-करियर-के-अवसरों-के-बारे-में-जानें",
-  "title": "भारतीय छात्रों को जर्मन भाषा क्यों सीखनी चाहिए? जर्मनी में पढ़ाई, नौकरी और करियर के अवसरों के बारे में जानें",
-  "description": "Dreaming of studying or working in Germany? Learn how German language skills can open doors to Ausbildung, higher education, international careers, and permanent residency opportunities with Langma International.",
-  "image": "https://api.langmainternational.com/public/normal_images/1796023966.png",
-  "contentUrl": "/blog-content/learn-german-language-in-germany-for-indian-students.html"
-});
+const stripHtml = (value = "") =>
+  value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 const BlogDetailPage = () => {
-  const { slug: routeSlug = "" } = useParams();
-  let slug = routeSlug;
-  try {
-    slug = decodeURIComponent(routeSlug);
-  } catch {
-    // Keep the router value when a malformed legacy path cannot be decoded.
-  }
-  const contentSlug =
-    BLOG_CONTENT_SLUG_ALIASES[slug] ||
-    BLOG_CONTENT_SLUG_ALIASES[routeSlug] ||
-    slug;
-  const localFallback = getLocalBlogFallback(slug) ||
-    (slug === GERMAN_INDIA_ARTICLE.slug ? GERMAN_INDIA_ARTICLE : null);
-  const isJlptNatTestArticle =
-    getBlogPublicSlug(slug) === JLPT_NAT_TEST_BLOG_SLUG;
+  const { slug } = useParams();
+  const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
   const [blog, setBlog] = useState(null);
   const [recentBlogs, setRecentBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,21 +23,6 @@ const BlogDetailPage = () => {
   useEffect(() => {
     const fetchBlogDetail = async () => {
       try {
-        if (localFallback) {
-          const response = await fetch(localFallback.contentUrl);
-          if (!response.ok) throw new Error(`Local blog content request failed (${response.status})`);
-          setBlog({ ...localFallback, content: await response.text() });
-          try {
-            const recentResponse = await fetch(`${API_BASE}/api/home`);
-            if (recentResponse.ok) {
-              const recent = await recentResponse.json();
-              setRecentBlogs((recent.blogs || []).filter(item => item.id !== 107));
-            }
-          } catch {
-            // Optional recent articles must not prevent the fallback rendering.
-          }
-          return;
-        }
         const response = await fetch(
           `${API_BASE}/api/blog-detail/${encodeURIComponent(contentSlug)}`
         );
@@ -81,14 +37,7 @@ const BlogDetailPage = () => {
           return;
         }
 
-        setBlog(
-          isJlptNatTestArticle
-            ? {
-                ...result.data,
-                content: formatJpExamBlogContent(result.data.content),
-              }
-            : result.data
-        );
+        setBlog(result.data);
         setRecentBlogs(result.recentBlog || []);
       } catch (error) {
         console.error("Error fetching blog:", error);
@@ -99,15 +48,11 @@ const BlogDetailPage = () => {
     };
 
     if (contentSlug) fetchBlogDetail();
-  }, [contentSlug, isJlptNatTestArticle, localFallback]);
+  }, [contentSlug]);
 
-  const canonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug];
-  if (canonicalSlug) {
-    return <Navigate to={`/blog/${canonicalSlug}`} replace />;
-  }
-
-  if (unavailable) {
-    return <Navigate to="/blog/" replace />;
+  const legacyCanonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug];
+  if (legacyCanonicalSlug) {
+    return <Navigate to={`/blog/${legacyCanonicalSlug}/`} replace />;
   }
 
   if (loading) {
@@ -131,11 +76,12 @@ const BlogDetailPage = () => {
       <main className="langma-blog-ui flex min-h-[60vh] flex-col items-center justify-center bg-[#F6FAF9] px-5 text-center">
         <BookOpen size={36} className="text-[#16826B]" aria-hidden="true" />
         <h1 className="mt-5 text-3xl font-extrabold text-[#0F2A44]">
-          Article not found
+          {unavailable ? "Article temporarily unavailable" : "Article not found"}
         </h1>
         <p className="mt-3 max-w-md text-slate-600">
-          This article may have moved. Browse the latest insights to find more
-          guidance from Langma.
+          {unavailable
+            ? "We couldn't load this article right now. Please try again later, or browse our latest insights."
+            : "This article may have moved. Browse the latest insights to find more guidance from Langma."}
         </p>
         <Link
           to="/blog/"
@@ -148,8 +94,24 @@ const BlogDetailPage = () => {
     );
   }
 
+  const canonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug] || slug;
+  const canonicalUrl = `https://www.langmainternational.com/blog/${encodeURIComponent(canonicalSlug)}/`;
+  const metaDescription =
+    stripHtml(blog.excerpt || blog.description || blog.content).slice(0, 160) ||
+    "Explore practical language learning, exam and career guidance from Langma International.";
+
   return (
     <main className="langma-blog-ui blog-detail-ui min-h-screen bg-[#F6FAF9] text-[#0F2A44]">
+      <Helmet>
+        <title>{blog.title} | Langma International</title>
+        <meta name="description" content={metaDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={`${blog.title} | Langma International`} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:type" content="article" />
+        {blog.image && <meta property="og:image" content={blog.image} />}
+      </Helmet>
       <section className="relative isolate overflow-hidden bg-[#0F2A44]">
         {blog.image && (
           <img
@@ -173,23 +135,19 @@ const BlogDetailPage = () => {
             </Link>
             <ChevronRight size={15} aria-hidden="true" />
             <span className="max-w-[12rem] truncate text-white sm:max-w-sm">
-              Article
+              {blog.title}
             </span>
           </nav>
           <div className="max-w-4xl">
             <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-[#7DE0C4]">
               Langma insights
             </p>
-            <h1
-              className={`blog-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl${
-                isJlptNatTestArticle ? " blog-heading-compact" : ""
-              }`}
-            >
+            <h1 className="blog-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
               {blog.title}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg">
-              Practical ideas and guidance to help you plan your next step with
-              confidence.
+              {stripHtml(blog.excerpt || blog.description).slice(0, 180) ||
+                "Practical ideas and guidance to help you plan your next step with confidence."}
             </p>
           </div>
         </div>
@@ -242,7 +200,7 @@ const BlogDetailPage = () => {
                     return (
                       <li key={item.id || item.slug || index} className="py-4 first:pt-0 last:pb-0">
                         <Link
-                          to={getBlogArticlePath(itemSlug)}
+                          to={`/blog/${encodeURIComponent(itemSlug)}/`}
                           className="group flex items-start gap-3"
                         >
                           {item.image && (
