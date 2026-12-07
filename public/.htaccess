@@ -65,6 +65,8 @@ RewriteRule ^public/(.*)$ /$1 [R=301,L,NE]
 
 # Redirect legacy main-site URLs to their current equivalent pages.
 # Frontend legacy route mappings, served as direct HTTP redirects.
+RewriteRule ^learn-spanish-language/?$ /online-spanish-language-courses/ [R=301,L,NE]
+RewriteRule ^learn-italian-language/?$ /online-italian-language-course/ [R=301,L,NE]
 RewriteRule ^editorial-policy/?$ /about/ [R=301,L,NE]
 RewriteRule ^course-details/thai-language-courses/thai-language-course/?$ /thai-language-courses/ [R=301,L,NE]
 RewriteRule ^course-details/best-sanskrit-language-institute/learn-sanskrit-at-langma-language-program/?$ /best-sanskrit-language-institute/ [R=301,L,NE]
