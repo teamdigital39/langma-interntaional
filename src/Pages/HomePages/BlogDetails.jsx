@@ -7,7 +7,12 @@ import {
   BLOG_CONTENT_SLUG_ALIASES,
   LEGACY_BLOG_SLUG_REDIRECTS,
 } from "../../legacyRouteRedirects.js";
+import { getLocalBlogFallback } from "../../blogFallbacks.js";
+import { JLPT_NAT_TEST_BLOG_SLUG } from "../../blogContentFormatting.js";
 import "./BlogUI.css";
+
+// Content lookup only: keep the published URL and its SEO metadata unchanged.
+const JLPT_CMS_SLUG = "jlpt-vs-nat-test:-differences,-exam-pattern,-passing-scores-and-registration-in-india";
 
 // Preserve the published article when its CMS detail URL cannot be loaded.
 const GERMAN_INDIA_ARTICLE = Object.freeze({
@@ -123,7 +128,9 @@ const BlogDetailPage = () => {
   const isMandarinArticle = slug === MANDARIN_ARTICLE_SLUG;
   const isExamArticle = slug === TOPIK_ARTICLE_SLUG || isMandarinArticle;
   const isGermanIndiaArticle = slug === GERMAN_INDIA_ARTICLE.slug;
-  const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
+  const isCleanJlptArticle = slug === JLPT_NAT_TEST_BLOG_SLUG;
+  const savedArticle = isGermanIndiaArticle ? GERMAN_INDIA_ARTICLE : getLocalBlogFallback(slug);
+  const contentSlug = isCleanJlptArticle ? JLPT_CMS_SLUG : BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
   const [blog, setBlog] = useState(null);
   const [recentBlogs, setRecentBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -137,21 +144,24 @@ const BlogDetailPage = () => {
       setRecentBlogs([]);
       setUnavailable(false);
       try {
-        if (isGermanIndiaArticle) {
-          const response = await fetch(GERMAN_INDIA_ARTICLE.contentUrl);
+        if (savedArticle) {
+          const response = await fetch(savedArticle.contentUrl);
           if (!response.ok) throw new Error(`Saved article request failed (${response.status})`);
           const content = await response.text();
           if (!content.trim() || /^\s*(?:<!doctype|<html)/i.test(content)) {
             throw new Error("The saved article did not return an HTML fragment");
           }
           if (!active) return;
-          setBlog({ ...GERMAN_INDIA_ARTICLE, content });
+          setBlog({ ...savedArticle, content });
           setLoading(false);
           try {
             const recentResponse = await fetch(`${API_BASE}/api/home`);
             if (recentResponse.ok) {
               const recent = await recentResponse.json();
-              if (active) setRecentBlogs((recent.blogs || []).filter(item => item.id !== 107));
+              if (active) setRecentBlogs((recent.blogs || []).filter(item =>
+                item.slug !== savedArticle.slug && item.slug !== savedArticle.apiSlug &&
+                (!isGermanIndiaArticle || item.id !== 107)
+              ));
             }
           } catch {
             // Related articles are optional.
@@ -186,7 +196,7 @@ const BlogDetailPage = () => {
 
     if (contentSlug) fetchBlogDetail();
     return () => { active = false; };
-  }, [contentSlug, isGermanIndiaArticle]);
+  }, [contentSlug, isGermanIndiaArticle, savedArticle]);
 
   const legacyCanonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug];
   if (legacyCanonicalSlug) {
@@ -240,7 +250,7 @@ const BlogDetailPage = () => {
 
   return (
     <main className="langma-blog-ui blog-detail-ui min-h-screen bg-[#F6FAF9] text-[#0F2A44]">
-      {!isGermanIndiaArticle && <Helmet>
+      {!savedArticle && !isCleanJlptArticle && <Helmet>
         <title>{blog.title} | Langma International</title>
         <meta name="description" content={metaDescription} />
         <link rel="canonical" href={canonicalUrl} />
