@@ -1,6 +1,9 @@
 Options -MultiViews
 RewriteEngine On
 
+# Map the punctuation-heavy Mandarin blog slug before generic rewrites.
+RewriteRule ^blog(?:-detail)?/the-complete-guide-to-mandarin-chinese-\xE2\x80\x93-yct,-hsk-and-medical-chinese/?$ /blog/the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese/ [R=301,L,NE]
+
 # Redirect public pages on the API hostname to the frontend while leaving
 # actual API endpoints and backend-served assets on the API host.
 RewriteCond %{HTTP_HOST} ^api\.langmainternational\.com$ [NC]
