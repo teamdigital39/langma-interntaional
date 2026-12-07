@@ -6,11 +6,21 @@ import "./index.css";
 import CanonicalUrl from "./CanonicalUrl";
 
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const root = document.getElementById("root");
+const isPrerenderedHome = root.dataset.prerendered === "home" && location.pathname === "/";
+const renderApp = (Home) => (
   <React.StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
           <CanonicalUrl />
-      <App />
+      <App PrerenderedHome={Home} />
     </BrowserRouter>
   </React.StrictMode>
 );
+
+if (isPrerenderedHome) {
+  import("./Pages/HomePages/Homepage").then(({ default: Home }) => {
+    ReactDOM.hydrateRoot(root, renderApp(Home));
+  });
+} else {
+  ReactDOM.createRoot(root).render(renderApp());
+}
