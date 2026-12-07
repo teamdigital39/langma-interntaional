@@ -227,7 +227,7 @@ function Termscondition() {
               Bank Details
             </h3>
 
-            <div className="bg-gray-100 rounded-xl p-6 text-gray-700 leading-8">
+            <div className="bg-gray-100 rounded-xl p-6 text-gray-700 leading-8 [overflow-wrap:anywhere]">
               <p><strong>Account Name:</strong> Langma School of Languages Pvt. Ltd.</p>
               <p><strong>Account Number:</strong> 50200003479232</p>
               <p><strong>IFSC:</strong> HDFC0000319</p>
