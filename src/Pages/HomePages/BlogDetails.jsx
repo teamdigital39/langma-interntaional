@@ -21,13 +21,39 @@ const GERMAN_INDIA_ARTICLE = Object.freeze({
 
 const TOPIK_ARTICLE_SLUG = "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips";
 
-function formatTopikArticle(html) {
+const MANDARIN_ARTICLE_SLUG = "the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese";
+
+function formatExamArticle(html, isMandarin) {
   if (!html || typeof DOMParser === "undefined") return html;
 
   const doc = new DOMParser().parseFromString(html, "text/html");
   const root = doc.body;
   const importWrapper = root.querySelector(':scope > span[id^="docs-internal-guid"]');
   if (importWrapper) importWrapper.replaceWith(...importWrapper.childNodes);
+
+  if (isMandarin) {
+    const wrapper = root.querySelector(":scope > article");
+    if (wrapper) wrapper.replaceWith(...wrapper.childNodes);
+    root.querySelectorAll(":scope > p").forEach((paragraph) => {
+      if (!/^\d+\.\s/.test(paragraph.textContent.trim()) ||
+          ![...paragraph.querySelectorAll("span")].some((span) => span.style.fontSize === "14pt")) return;
+      const heading = doc.createElement("h2");
+      heading.append(...paragraph.childNodes);
+      paragraph.replaceWith(heading);
+    });
+    root.querySelectorAll("table").forEach((table) => {
+      const header = table.rows[0];
+      for (const cell of [...(header?.cells || [])]) {
+        if (cell.tagName !== "TD") continue;
+        const th = doc.createElement("th");
+        th.scope = "col";
+        th.colSpan = cell.colSpan;
+        th.rowSpan = cell.rowSpan;
+        th.append(...cell.childNodes);
+        cell.replaceWith(th);
+      }
+    });
+  }
 
   // Drop document-export formatting, not the bilingual text or its structure.
   root.querySelectorAll("span[style]").forEach((span) => {
@@ -42,6 +68,14 @@ function formatTopikArticle(html) {
       node.removeAttribute(attr);
     }
   });
+  if (isMandarin) {
+    const semantic = new Set(["id", "lang", "dir", "scope", "colspan", "rowspan", "span", "href", "src", "alt", "title"]);
+    root.querySelectorAll("*").forEach((node) => {
+      for (const attr of [...node.attributes]) {
+        if (!semantic.has(attr.name)) node.removeAttribute(attr.name);
+      }
+    });
+  }
   root.querySelectorAll("span:not([id]):not([lang])").forEach((span) => {
     span.replaceWith(...span.childNodes);
   });
@@ -59,12 +93,12 @@ function formatTopikArticle(html) {
       paragraph.replaceWith(heading);
     } else if (/^Answer\s*:/i.test(text)) {
       paragraph.classList.add("blog-exam-answer");
-    } else if (/^질문\s*[:：]/.test(text)) {
+    } else if (/^(?:질문|问题)\s*[:：]/.test(text)) {
       paragraph.classList.add("blog-exam-japanese-question");
-      paragraph.lang = "ko";
-    } else if (/^답변\s*[:：]/.test(text)) {
+      paragraph.lang = isMandarin ? "zh-Hans" : "ko";
+    } else if (/^(?:답변|答)\s*[:：]/.test(text)) {
       paragraph.classList.add("blog-exam-japanese-answer");
-      paragraph.lang = "ko";
+      paragraph.lang = isMandarin ? "zh-Hans" : "ko";
     }
   });
 
@@ -74,7 +108,7 @@ function formatTopikArticle(html) {
     wrapper.className = "blog-exam-table-wrap";
     wrapper.tabIndex = 0;
     wrapper.role = "region";
-    wrapper.setAttribute("aria-label", "TOPIK article table");
+    wrapper.setAttribute("aria-label", isMandarin ? "Mandarin article table" : "TOPIK article table");
     table.replaceWith(wrapper);
     wrapper.append(table);
   });
@@ -86,7 +120,8 @@ const stripHtml = (value = "") =>
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
-  const isTopikArticle = slug === TOPIK_ARTICLE_SLUG;
+  const isMandarinArticle = slug === MANDARIN_ARTICLE_SLUG;
+  const isExamArticle = slug === TOPIK_ARTICLE_SLUG || isMandarinArticle;
   const isGermanIndiaArticle = slug === GERMAN_INDIA_ARTICLE.slug;
   const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
   const [blog, setBlog] = useState(null);
@@ -246,7 +281,7 @@ const BlogDetailPage = () => {
               Langma insights
             </p>
             <h1 className={`blog-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl${
-              isTopikArticle ? " blog-heading-compact" : ""
+              isExamArticle ? " blog-heading-compact" : ""
             }`}>
               {blog.title}
             </h1>
@@ -285,7 +320,7 @@ const BlogDetailPage = () => {
             </div>
             <div
               className="blog-article-content px-6 py-7 sm:px-9 sm:py-10"
-              dangerouslySetInnerHTML={{ __html: isTopikArticle ? formatTopikArticle(blog.content) : blog.content }}
+              dangerouslySetInnerHTML={{ __html: isExamArticle ? formatExamArticle(blog.content, isMandarinArticle) : blog.content }}
             />
           </article>
 
