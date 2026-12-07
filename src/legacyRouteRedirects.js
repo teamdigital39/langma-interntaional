@@ -279,6 +279,8 @@ export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
 );
 
 export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
+  "the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese":
+    "the-complete-guide-to-mandarin-chinese-–-yct,-hsk-and-medical-chinese",
   "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips":
     "topik-exam:-syllabus,-exam-pattern,-passing-marks-and-preparation-tips",
   "learn-german-language-in-germany-for-indian-students":
@@ -298,6 +300,8 @@ const HINDI_GERMAN_BLOG_SLUG =
 const HINDI_GERMAN_LEGACY_SLUG = HINDI_GERMAN_BLOG_SLUG.replace(/[?,]/g, "");
 
 export const LEGACY_BLOG_SLUG_REDIRECTS = Object.freeze({
+  "the-complete-guide-to-mandarin-chinese-–-yct,-hsk-and-medical-chinese":
+    "the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese",
   "topik-exam:-syllabus,-exam-pattern,-passing-marks-and-preparation-tips":
     "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips",
   [HINDI_GERMAN_BLOG_SLUG]:
