@@ -1488,10 +1488,10 @@ export default function StudyPolandPage() {
       </section> */}
       <section className="bg-[#F5F8F6] overflow-hidden">
       <div className="max-w-8xl mx-auto px-6 lg:px-12 py-16 lg:py-20">
-        <div className="grid lg:grid-cols-2 items-center gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 items-center gap-12">
           
           {/* Left Content */}
-          <div className="z-10">
+          <div className="z-10 min-w-0">
             <h1
   className="text-[#1B2B28]"
   style={{
