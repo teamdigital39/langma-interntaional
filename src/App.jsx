@@ -430,9 +430,9 @@ const withRelatedPrograms = (page) => (
   </>
 );
 
-function App() {
+function App({ PrerenderedHome } = {}) {
   const location = useLocation();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => location.pathname !== "/");
   const normalizedPathname = location.pathname.replace(/\/+$/, "") || "/";
   const isStandaloneLanding = STANDALONE_LANDING_ROUTES.includes(normalizedPathname);
 
@@ -453,6 +453,7 @@ function App() {
       {!isStandaloneLanding && loading && <Loader />}
       {isStandaloneLanding && <StandaloneLandingGtm />}
 
+      {PrerenderedHome && normalizedPathname === "/" ? <PrerenderedHome /> : (
       <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center" role="status">Loading page…</div>}>
         <Routes>
           <Route path="/public" element={<LegacyPublicRedirect />} />
@@ -610,6 +611,7 @@ function App() {
           {/* <Route path="/newhome" element={<HomeLangma/>} /> */}
           </Routes>
         </Suspense>
+      )}
       {!isStandaloneLanding && <Footer />}
       </div>
     </HelmetProvider>
