@@ -224,7 +224,10 @@ p{margin:0;}
 .hero__stat span{display:block;font-size:12px;color:var(--ink-faint);margin-top:4px;}
 
 @media (max-width:980px){
-  .hero__inner{grid-template-columns:1fr;}
+  .hero__inner{grid-template-columns:minmax(0,1fr);}
+  .hero__copy{min-width:0;padding-left:0;}
+  .hero__panel{min-width:0;}
+  .hero h1,.hero__panel{overflow-wrap:anywhere;}
   .hero{padding:64px 0 48px;}
   .hero::before{left:18px;top:64px;bottom:48px;}
 }
