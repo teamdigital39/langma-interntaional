@@ -74,7 +74,13 @@ for (const file of files) {
   if (canonicals.length !== 1) {
     errors.push(`${file}: expected exactly one canonical URL, found ${canonicals.length}`);
   }
-  if (seoHeadings.length !== 1 || !seoHeadings[0].trim()) {
+  if (file === path.join(dist, "index.html")) {
+    if (!html.includes('id="root" data-prerendered="home"') ||
+        !/<h1\b[^>]*>[\s\S]*?Foreign Language Courses[\s\S]*?<\/h1>/i.test(html) ||
+        !/<a\b[^>]*href="\/study-abroad\/?"/i.test(html)) {
+      errors.push(`${file}: expected prerendered homepage heading and internal links`);
+    }
+  } else if (seoHeadings.length !== 1 || !seoHeadings[0].trim()) {
     errors.push(`${file}: expected exactly one non-empty SEO fallback H1`);
   }
   if (h1Count !== 1) {
