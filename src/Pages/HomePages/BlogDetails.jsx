@@ -19,11 +19,74 @@ const GERMAN_INDIA_ARTICLE = Object.freeze({
   "contentUrl": "/blog-content/learn-german-language-in-germany-for-indian-students.html"
 });
 
+const TOPIK_ARTICLE_SLUG = "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips";
+
+function formatTopikArticle(html) {
+  if (!html || typeof DOMParser === "undefined") return html;
+
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const root = doc.body;
+  const importWrapper = root.querySelector(':scope > span[id^="docs-internal-guid"]');
+  if (importWrapper) importWrapper.replaceWith(...importWrapper.childNodes);
+
+  // Drop document-export formatting, not the bilingual text or its structure.
+  root.querySelectorAll("span[style]").forEach((span) => {
+    if (/^(?:bold|[6-9]00)$/.test(span.style.fontWeight)) {
+      const emphasis = doc.createElement("strong");
+      emphasis.append(...span.childNodes);
+      span.append(emphasis);
+    }
+  });
+  root.querySelectorAll("[style], [align], [width], [role], [aria-level]").forEach((node) => {
+    for (const attr of ["style", "align", "width", "role", "aria-level"]) {
+      node.removeAttribute(attr);
+    }
+  });
+  root.querySelectorAll("span:not([id]):not([lang])").forEach((span) => {
+    span.replaceWith(...span.childNodes);
+  });
+  root.querySelectorAll(":scope > br").forEach((node) => node.remove());
+  root.querySelectorAll("h2").forEach((node) => node.classList.add("blog-exam-section-heading"));
+
+  root.querySelectorAll("p").forEach((paragraph) => {
+    const text = paragraph.textContent.trim();
+    if (!text && !paragraph.querySelector("img, video, audio, iframe, [id]")) {
+      paragraph.remove();
+    } else if (/^Q\.\s/i.test(text) && paragraph.parentElement === root) {
+      const heading = doc.createElement("h3");
+      heading.className = "blog-exam-question";
+      heading.append(...paragraph.childNodes);
+      paragraph.replaceWith(heading);
+    } else if (/^Answer\s*:/i.test(text)) {
+      paragraph.classList.add("blog-exam-answer");
+    } else if (/^질문\s*[:：]/.test(text)) {
+      paragraph.classList.add("blog-exam-japanese-question");
+      paragraph.lang = "ko";
+    } else if (/^답변\s*[:：]/.test(text)) {
+      paragraph.classList.add("blog-exam-japanese-answer");
+      paragraph.lang = "ko";
+    }
+  });
+
+  root.querySelectorAll("table").forEach((table) => {
+    table.classList.add("blog-exam-table");
+    const wrapper = doc.createElement("div");
+    wrapper.className = "blog-exam-table-wrap";
+    wrapper.tabIndex = 0;
+    wrapper.role = "region";
+    wrapper.setAttribute("aria-label", "TOPIK article table");
+    table.replaceWith(wrapper);
+    wrapper.append(table);
+  });
+  return root.innerHTML;
+}
+
 const stripHtml = (value = "") =>
   value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
+  const isTopikArticle = slug === TOPIK_ARTICLE_SLUG;
   const isGermanIndiaArticle = slug === GERMAN_INDIA_ARTICLE.slug;
   const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
   const [blog, setBlog] = useState(null);
@@ -182,7 +245,9 @@ const BlogDetailPage = () => {
             <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-[#7DE0C4]">
               Langma insights
             </p>
-            <h1 className="blog-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
+            <h1 className={`blog-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl${
+              isTopikArticle ? " blog-heading-compact" : ""
+            }`}>
               {blog.title}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 md:text-lg">
@@ -220,7 +285,7 @@ const BlogDetailPage = () => {
             </div>
             <div
               className="blog-article-content px-6 py-7 sm:px-9 sm:py-10"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
+              dangerouslySetInnerHTML={{ __html: isTopikArticle ? formatTopikArticle(blog.content) : blog.content }}
             />
           </article>
 
