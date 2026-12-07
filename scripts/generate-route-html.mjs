@@ -26,6 +26,7 @@ import {
 } from "../src/legacyRouteRedirects.js";
 import { getLocalBlogFallback } from "../src/blogFallbacks.js";
 import { APP_STATIC_ROUTES } from "../src/siteRoutes.js";
+import { renderHomepage } from "./render-homepage.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -810,9 +811,12 @@ for (const rawUrl of urls) {
       </main>
     </noscript>
   `;
+  const rootMarkup = routePath === "/"
+    ? `${gtmNoscript}<div id="root" data-prerendered="home">${await renderHomepage(root)}</div>`
+    : `${fallback}\n    <div id="root"></div>`;
   const html = template
     .replace("<!-- SEO_ROUTE_HEAD -->", `${seoHead}\n    <!-- SEO_ROUTE_HEAD -->`)
-    .replace('<div id="root"></div>', `${fallback}\n    <div id="root"></div>`);
+    .replace('<div id="root"></div>', () => rootMarkup);
 
   const outputPath = routePath.startsWith("/blog-detail/") || routePath.startsWith("/blog/")
     ? pathname

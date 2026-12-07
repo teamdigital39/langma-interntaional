@@ -1,5 +1,6 @@
+import { containContentTables } from "../../responsiveContent.js";
 import API_BASE from "../../config.js";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight } from "lucide-react";
@@ -198,6 +199,11 @@ const BlogDetailPage = () => {
     return () => { active = false; };
   }, [contentSlug, isGermanIndiaArticle, savedArticle]);
 
+  const articleHtml = useMemo(() => {
+    const html = blog?.content || "";
+    return isExamArticle ? formatExamArticle(html, isMandarinArticle) : containContentTables(html, "blog-table-scroll", "Article table");
+  }, [blog?.content, isExamArticle, isMandarinArticle]);
+
   const legacyCanonicalSlug = LEGACY_BLOG_SLUG_REDIRECTS[slug];
   if (legacyCanonicalSlug) {
     return <Navigate to={`/blog/${legacyCanonicalSlug}/`} replace />;
@@ -269,10 +275,10 @@ const BlogDetailPage = () => {
           />
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#071A2F]/95 via-[#0F2A44]/85 to-[#0F2A44]/65" />
-        <div className="mx-auto max-w-7xl px-5 pb-12 pt-28 sm:px-8 md:pb-16 md:pt-36">
+        <div className="blog-page-gutter blog-detail-hero mx-auto max-w-7xl md:pb-16 md:pt-36">
           <nav
             aria-label="Breadcrumb"
-            className="mb-7 flex items-center gap-2 text-sm font-medium text-white/70"
+            className="blog-breadcrumb mb-7 flex min-w-0 items-center gap-2 text-sm font-medium text-white/70"
           >
             <Link to="/" className="transition hover:text-white">
               Home
@@ -282,7 +288,7 @@ const BlogDetailPage = () => {
               Insights
             </Link>
             <ChevronRight size={15} aria-hidden="true" />
-            <span className="max-w-[12rem] truncate text-white sm:max-w-sm">
+            <span className="min-w-0 truncate text-white sm:max-w-sm">
               {blog.title}
             </span>
           </nav>
@@ -303,7 +309,7 @@ const BlogDetailPage = () => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8 md:py-14">
+      <div className="blog-page-gutter mx-auto max-w-7xl py-9 md:py-14">
         <div className="mb-7">
           <Link
             to="/blog/"
@@ -313,9 +319,9 @@ const BlogDetailPage = () => {
             All articles
           </Link>
         </div>
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+        <div className="blog-detail-grid grid items-start gap-8">
           <article className="min-w-0 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_42px_rgba(15,42,68,0.07)]">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-5 sm:px-9">
+            <div className="flex items-center gap-3 border-b border-slate-100 py-5 blog-article-gutter">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8F8F3] text-[#16826B]">
                 <BookOpen size={18} aria-hidden="true" />
               </span>
@@ -329,12 +335,12 @@ const BlogDetailPage = () => {
               </div>
             </div>
             <div
-              className="blog-article-content px-6 py-7 sm:px-9 sm:py-10"
-              dangerouslySetInnerHTML={{ __html: isExamArticle ? formatExamArticle(blog.content, isMandarinArticle) : blog.content }}
+              className="blog-article-content blog-article-gutter py-7 sm:py-10"
+              dangerouslySetInnerHTML={{ __html: articleHtml }}
             />
           </article>
 
-          <aside className="lg:sticky lg:top-28">
+          <aside className="blog-related min-w-0">
             <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_12px_42px_rgba(15,42,68,0.07)] sm:p-7">
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#16826B]">
                 Keep exploring
@@ -361,7 +367,7 @@ const BlogDetailPage = () => {
                               className="h-16 w-16 shrink-0 rounded-xl object-cover"
                             />
                           )}
-                          <span className="text-sm font-bold leading-5 text-[#0F2A44] transition group-hover:text-[#16826B]">
+                          <span className="min-w-0 text-sm font-bold leading-5 text-[#0F2A44] transition group-hover:text-[#16826B]">
                             {item.title}
                             <span className="mt-2 flex items-center gap-1 text-xs font-bold text-[#16826B]">
                               Read article

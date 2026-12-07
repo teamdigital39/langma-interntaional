@@ -63,38 +63,8 @@ function _focusConnectForm() {
   }
 }
 
-function CountUp({ target, suffix = "", duration = 1500 }) {
-  const ref = useRef(null);
-  const [value, setValue] = useState(0);
-  const startedRef = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !startedRef.current) {
-            startedRef.current = true;
-            const t0 = performance.now();
-            const tick = (now) => {
-              const p = Math.min((now - t0) / duration, 1);
-              const eased = 1 - Math.pow(1 - p, 3);
-              setValue(Math.round(eased * target));
-              if (p < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-            io.unobserve(el);
-          }
-        });
-      },
-      { threshold: 0.4 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [target, duration]);
-
-  return <span ref={ref}>{value.toLocaleString()}{suffix}</span>;
+function StatValue({ target, suffix = "" }) {
+  return <span>{target.toLocaleString("en-US")}{suffix}</span>;
 }
 
 function ConnectForm() {
@@ -146,6 +116,8 @@ const ECOSYSTEM = [
     short: "Languages",
     body: "Learn 50+ foreign languages through online and classroom language courses, corporate training, and internationally recognised exam preparation.",
     img: "/images/Global Learning.png",
+    responsiveImage: "global-learning",
+    imageSize: [1536, 1024],
   },
   {
     icon: (<><path d="M12 4L3 9l9 5 9-5-9-5z" /><path d="M7 11.5V16c0 1.4 2.5 2.5 5 2.5s5-1.1 5-2.5v-4.5" /></>),
@@ -153,6 +125,8 @@ const ECOSYSTEM = [
     short: "Study Abroad",
     body: "Get study abroad guidance for university admissions, scholarships, student visas, and international education pathways.",
     img: "/images/Global education.png",
+    responsiveImage: "global-education",
+    imageSize: [1402, 1122],
   },
   {
     icon: (<><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2" /><path d="M3 13h18" /></>),
@@ -160,6 +134,8 @@ const ECOSYSTEM = [
     short: "Overseas Jobs",
     body: "Prepare for jobs abroad through overseas recruitment, career guidance, language preparation, and international employment support.",
     img: "/images/Global Careers.png",
+    responsiveImage: "global-careers",
+    imageSize: [1402, 1122],
   },
   {
     icon: (<><path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4z" /></>),
@@ -167,6 +143,8 @@ const ECOSYSTEM = [
     short: "Golden Visa",
     body: "Explore Golden Visa, permanent residency, immigration, and residency-by-investment pathways for international mobility.",
     img: "/images/Global Mobility.png",
+    responsiveImage: "global-mobility",
+    imageSize: [1254, 1254],
   },
   {
     icon: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>),
@@ -174,6 +152,8 @@ const ECOSYSTEM = [
     short: "Business",
     body: "Support global business growth through translation, localization, interpretation, corporate training, and cross-cultural consulting services.",
     img: "/images/Global Business Services.png",
+    responsiveImage: "global-business-services",
+    imageSize: [1254, 1254],
   },
   {
     icon: (<><circle cx="12" cy="12" r="9" /><path d="M14.8 9.2l-2 4.4-4.4 2 2-4.4z" /></>),
@@ -181,6 +161,8 @@ const ECOSYSTEM = [
     short: "Cultural",
     body: "Experience cultures beyond the classroom through curated educational tours, exchange programs, and immersive international experiences.",
     img: "/images/Global Cultural Immersion Tours.png",
+    responsiveImage: "global-cultural-immersion-tours",
+    imageSize: [1402, 817],
   },
   {
     icon: (<><path d="M4 8h13M14 4l3 4-3 4" /><path d="M20 16H7M10 12l-3 4 3 4" /></>),
@@ -188,6 +170,8 @@ const ECOSYSTEM = [
     short: "Trade",
     body: "Connect with global markets through trade delegations, business exploration missions, networking opportunities, and international exposure programs.",
     img: "/images/Global Trade Assist Excursion Program.png",
+    responsiveImage: "global-trade-assist-excursion-program",
+    imageSize: [1254, 1254],
   },
   {
     icon: (<><circle cx="12" cy="12" r="3.3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>),
@@ -763,8 +747,8 @@ export default function HomeLangma() {
 .langma-home .connect-success p{margin:0;font-size:13.5px;color:rgba(255,255,255,.75);}
 
 /* reveal */
-.langma-home .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease), transform .7s var(--ease);}
-.langma-home .reveal.in{opacity:1;transform:none;}
+.langma-home .reveal.in{animation:langma-reveal .7s var(--ease) both;}
+@keyframes langma-reveal{from{transform:translateY(12px);}to{transform:none;}}
 
 /* ============ RESPONSIVE ============ */
 @media (max-width:1024px){
@@ -819,7 +803,7 @@ export default function HomeLangma() {
 }
 @media (prefers-reduced-motion:reduce){
   .langma-home *{animation:none !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
-  .langma-home .reveal{opacity:1;transform:none;}
+  .langma-home .reveal.in{animation:none;}
 }
       `}</style>
       <div className="langma-home">
@@ -866,10 +850,10 @@ export default function HomeLangma() {
                       )}
                     </div>
                     <div className="hero__badge hero__badge--top">
-                      <span className="num"><CountUp target={100000} suffix="+" /></span><span className="lbl">Candidates Trained</span>
+                      <span className="num"><StatValue target={100000} suffix="+" /></span><span className="lbl">Candidates Trained</span>
                     </div>
                     <div className="hero__badge hero__badge--bottom">
-                      <span className="num"><CountUp target={50} suffix="+" /></span><span className="lbl">Languages</span>
+                      <span className="num"><StatValue target={50} suffix="+" /></span><span className="lbl">Languages</span>
                     </div>
                   </div>
                 </div>
@@ -887,12 +871,12 @@ export default function HomeLangma() {
                   <div className="d">Over a decade of experience in global learning and mobility.</div>
                 </Reveal>
                 <Reveal as="div" className="langma__stat stats-card-shimmer" delay={80}>
-                  <div className="n"><CountUp target={100000} suffix="+" /></div>
+                  <div className="n"><StatValue target={100000} suffix="+" /></div>
                   <div className="l">Candidates Trained</div>
                   <div className="d">Learners empowered across languages, careers, and global opportunities.</div>
                 </Reveal>
                 <Reveal as="div" className="langma__stat stats-card-shimmer" delay={160}>
-                  <div className="n"><CountUp target={50} suffix="+" /></div>
+                  <div className="n"><StatValue target={50} suffix="+" /></div>
                   <div className="l">Languages</div>
                   <div className="d">Comprehensive language training across major world languages.</div>
                 </Reveal>
@@ -993,7 +977,14 @@ export default function HomeLangma() {
                 {ECOSYSTEM.map((item, i) => (
                   <Reveal key={item.title} as="article" className="card card--photo" delay={(i % 3) * 90}>
                     <div className="card__photo">
-                      <img src={item.img} alt={item.title} loading="lazy" />
+                      {item.responsiveImage ? <picture>
+                        <source
+                          type="image/webp"
+                          srcSet={`/images/home-cards/${item.responsiveImage}-480.webp 480w, /images/home-cards/${item.responsiveImage}-960.webp 960w`}
+                          sizes="(min-width: 1200px) 350px, (min-width: 1025px) 30vw, (min-width: 769px) 45vw, 92vw"
+                        />
+                        <img src={item.img} alt={item.title} width={item.imageSize[0]} height={item.imageSize[1]} loading="lazy" decoding="async" />
+                      </picture> : <img src={item.img} alt={item.title} loading="lazy" />}
                       <div className="card__ico">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">{item.icon}</svg>
                       </div>

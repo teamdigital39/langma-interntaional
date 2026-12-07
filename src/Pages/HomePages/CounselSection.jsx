@@ -154,18 +154,18 @@ const CounselSection = () => {
 
   return (
     <section id="counsel" style={{ padding:"80px 0", background:C.bgLight }}>
-      <div style={{ maxWidth:1180, margin:"0 auto", padding:"0 26px" }}>
+      <div style={{ maxWidth:1180, margin:"0 auto", padding: isMobile ? "0 16px" : "0 26px", overflowWrap:"anywhere" }}>
         <SectionHeader
           eyebrow="Book Your Session"
           title="Let's Discuss Your Goals"
           body="Whether you're learning a language for higher education, international careers, professional growth, or personal development, our advisors can help you choose the right pathway."
         />
 
-        <div style={{ display:"grid", gridTemplateColumns: isTablet ? "1fr" : "1fr 1fr", gap: isMobile ? 32 : 56, alignItems:"start" }}>
+        <div style={{ display:"grid", gridTemplateColumns: isTablet ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: isMobile ? 32 : 56, alignItems:"start" }}>
 
           {/* LEFT */}
           <div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:28 }}>
+            <div style={{ display:"grid", gridTemplateColumns: isMobile ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap:14, marginBottom:28 }}>
               {options.map((o, i) => (
                 <ConsultOptionCard
                   key={i}
@@ -222,7 +222,7 @@ const CounselSection = () => {
 
             <form onSubmit={handleSubmit} noValidate>
               {/* Date + Time */}
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
+              <div style={{ display:"grid", gridTemplateColumns: isMobile ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap:12, marginBottom:16 }}>
                 {[{id:"date",label:"Preferred Date",type:"date"},{id:"time",label:"Preferred Time",type:"time"}].map(f => (
                   <div key={f.id}>
                     <label style={{ display:"block", fontFamily:F.sans, fontSize:".82rem", fontWeight:600, color:C.navyDark, marginBottom:6 }}>{f.label}</label>

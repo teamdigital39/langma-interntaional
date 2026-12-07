@@ -1,5 +1,6 @@
+import { containContentTables } from "../../../responsiveContent.js";
 import API_BASE from "../../../config.js";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
@@ -106,6 +107,11 @@ useEffect(() => {
   fetchLanguage();
 }, [slug]);
 
+  const contentHtml = useMemo(
+    () => containContentTables(languageData?.content || "", "language-table-scroll", "Language guide table"),
+    [languageData?.content]
+  );
+
   if (homeLoading || pageLoading) {
     return <h2 className="text-center py-10">Loading...</h2>;
   }
@@ -128,7 +134,6 @@ useEffect(() => {
   // const isLongContent = textContent.length > LIMIT;
   // const shortContent = textContent.slice(0, LIMIT);
 
-  const contentHtml = languageData?.content || "";
   const visibleDetails = filterCoursesByLanguage(details, languageData?.title);
   const heroContent = getLanguageHeroContent(languageData?.title, slug);
   const heroDescription = heroContent
@@ -288,7 +293,7 @@ useEffect(() => {
         </div>
 
         {/* RIGHT TEXT */}
-        <div className="w-full lg:w-1/2 text-left mt-20 lg:mt-0">
+        <div className="w-full min-w-0 lg:w-1/2 text-left mt-20 lg:mt-0">
 
           <h2 className="text-[28px] lg:text-[32px] font-bold mb-5">
             {languageData?.title}

@@ -414,6 +414,9 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
+    # Short initial HSTS rollout for the canonical frontend host only.
+    Header always set Strict-Transport-Security "max-age=86400" "expr=%{HTTPS} == 'on' && tolower(%{HTTP_HOST}) == 'www.langmainternational.com'"
+
     <FilesMatch "\.(css|js|jpg|jpeg|png|gif|svg|webp|woff|woff2|eot|ttf|otf)$">
         Header set Cache-Control "public, max-age=2592000, must-revalidate"
     </FilesMatch>
