@@ -140,3 +140,10 @@
     transition:none;
   }
 }
+
+/* Do not allow the carousel’s intrinsic slide width to expand its grid track. */
+.new-testimonials-grid > *, .new-slider-viewport, .new-media-card { min-inline-size: 0; }
+@media (max-width: 900px) {
+  .new-testimonials-grid { grid-template-columns: minmax(0, 1fr); }
+  .new-testimonial-slider { max-inline-size: 586px; margin-inline: auto; }
+}
