@@ -33,6 +33,28 @@ RewriteCond %{REQUEST_URI} ^/(?:public/(?:index\.php/)?)?(?:online-italian-lang|
 RewriteCond %{HTTP_HOST} ^api\.langmainternational\.com$ [NC]
 RewriteRule ^ https://www.langmainternational.com%{REQUEST_URI} [R=301,L,NE]
 
+# Exact public course aliases; send both public hosts directly to canonical URLs.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^french\+language\+institute/?$ https://www.langmainternational.com/online-french-language-course/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^german\+language\+course/?$ https://www.langmainternational.com/online-german-language-course/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^best\+thai\+language\+institute\+in\+india/?$ https://www.langmainternational.com/thai-language-courses/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^78/spanish-language-course/?$ https://www.langmainternational.com/online-spanish-language-courses/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^course-details/online-spanish-language-courses/spanish-for-conversation-language-program/?$ https://www.langmainternational.com/online-spanish-language-courses/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^course-details/polish-language-course/polish-for-professional/?$ https://www.langmainternational.com/polish-language-course/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^course-details/online-russian-language-course/general-russian-language-course/?$ https://www.langmainternational.com/course-details/online-russian-language-course/learn-russian-at-langma/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^course-details/online-persian-language-course/learn-persian-language/?$ https://www.langmainternational.com/course-details/online-persian-language-course/general-persian-course/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^online-german-/?$ https://www.langmainternational.com/online-german-language-course/ [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?langmainternational\.com$ [NC]
+RewriteRule ^online-german-classes/?$ https://www.langmainternational.com/online-german-language-course/ [R=301,L,NE]
+
 # Force the canonical host and HTTPS scheme.
 RewriteCond %{HTTP_HOST} ^langmainternational\.com$ [NC]
 RewriteRule ^ https://www.langmainternational.com%{REQUEST_URI} [R=301,L,NE]
