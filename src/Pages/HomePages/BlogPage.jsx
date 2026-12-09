@@ -1,3 +1,4 @@
+import { includeDecemberBlogs } from "../../decemberBlogs.js";
 import API_BASE from "../../config.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -26,7 +27,7 @@ const getBlogHref = (slug) =>
   `/blog/${LEGACY_BLOG_SLUG_REDIRECTS[slug] || encodeURIComponent(slug)}/`;
 
 function BlogPage() {
-  const [blogs, setBlogs] = useState([]);
+  const [blogs, setBlogs] = useState(() => includeDecemberBlogs());
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
@@ -34,7 +35,7 @@ function BlogPage() {
   useEffect(() => {
     fetch(API_URL)
       .then((res) => res.json())
-      .then((data) => setBlogs(Array.isArray(data) ? data : data.data || []))
+      .then((data) => setBlogs(includeDecemberBlogs(Array.isArray(data) ? data : data.data || [])))
       .catch((err) => console.error("BLOG API ERROR:", err))
       .finally(() => setLoading(false));
   }, []);
