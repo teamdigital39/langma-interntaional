@@ -1,6 +1,10 @@
 Options -MultiViews
 RewriteEngine On
 
+# Map only the two December CMS slug variants to their public blog URLs.
+RewriteRule ^blog(?:-detail)?/golden-visa:-a-buyer's-guide-for-investors-in-new-delhi/?$ /blog/golden-visa-a-buyer-s-guide-in-new-delhi/ [R=301,L,NE]
+RewriteRule ^blog(?:-detail)?/choosing-korean-classes-in-delhi:-what-to-clarify-before-you-enquire/?$ /blog/korean-classes-enquiry-in-south-extension-new-delhi/ [R=301,L,NE]
+
 # Map the punctuation-heavy Mandarin blog slug before generic rewrites.
 RewriteRule ^blog(?:-detail)?/the-complete-guide-to-mandarin-chinese-\xE2\x80\x93-yct,-hsk-and-medical-chinese/?$ /blog/the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese/ [R=301,L,NE]
 

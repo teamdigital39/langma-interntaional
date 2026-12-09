@@ -24,6 +24,7 @@ import {
   LEGACY_BLOG_SLUG_REDIRECTS,
   LEGACY_ROUTE_REDIRECTS,
 } from "../src/legacyRouteRedirects.js";
+import { getDecemberBlog } from "../src/decemberBlogs.js";
 import { getLocalBlogFallback } from "../src/blogFallbacks.js";
 import { APP_STATIC_ROUTES } from "../src/siteRoutes.js";
 import { renderHomepage } from "./render-homepage.mjs";
@@ -417,12 +418,25 @@ async function metadataFor(pathname) {
         contentText: fallbackContent(content),
       };
     }
+    const decemberBlog = getDecemberBlog(slug);
     slug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
     const result = await fetchJson(
       `${API_BASE}/api/blog-detail/${encodeURIComponent(slug)}`
     );
     const blog = result?.data;
     const recentBlogs = result?.recentBlog || [];
+    if (decemberBlog) {
+      if (blog?.id !== decemberBlog.id || !blog.content) {
+        throw new Error(`Could not verify CMS blog ${decemberBlog.id} for the sitemap.`);
+      }
+      return {
+        title: decemberBlog.seoTitle,
+        description: decemberBlog.description,
+        h1: decemberBlog.title,
+        image: absoluteImage(decemberBlog.image),
+        contentText: fallbackContent(blog.content),
+      };
+    }
     if (blog?.title) {
       return {
         title: `${blog.title} | Langma International`,

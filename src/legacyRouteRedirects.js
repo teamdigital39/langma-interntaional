@@ -279,6 +279,10 @@ export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
 );
 
 export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
+  "golden-visa-a-buyer-s-guide-in-new-delhi":
+    "golden-visa:-a-buyer's-guide-for-investors-in-new-delhi",
+  "korean-classes-enquiry-in-south-extension-new-delhi":
+    "choosing-korean-classes-in-delhi:-what-to-clarify-before-you-enquire",
   "the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese":
     "the-complete-guide-to-mandarin-chinese-–-yct,-hsk-and-medical-chinese",
   "topik-exam-syllabus-exam-pattern-passing-marks-preparation-tips":
@@ -300,6 +304,10 @@ const HINDI_GERMAN_BLOG_SLUG =
 const HINDI_GERMAN_LEGACY_SLUG = HINDI_GERMAN_BLOG_SLUG.replace(/[?,]/g, "");
 
 export const LEGACY_BLOG_SLUG_REDIRECTS = Object.freeze({
+  "golden-visa:-a-buyer's-guide-for-investors-in-new-delhi":
+    "golden-visa-a-buyer-s-guide-in-new-delhi",
+  "choosing-korean-classes-in-delhi:-what-to-clarify-before-you-enquire":
+    "korean-classes-enquiry-in-south-extension-new-delhi",
   "the-complete-guide-to-mandarin-chinese-–-yct,-hsk-and-medical-chinese":
     "the-complete-guide-to-mandarin-chinese-yct-hsk-and-medical-chinese",
   "topik-exam:-syllabus,-exam-pattern,-passing-marks-and-preparation-tips":
