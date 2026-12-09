@@ -279,6 +279,7 @@ export const LEGACY_ROUTE_REDIRECTS = Object.freeze(
 );
 
 export const BLOG_CONTENT_SLUG_ALIASES = Object.freeze({
+  "goethe-testdaf-telc-german-exam-guide": "goethe,-testdaf-and-telc:-a-bilingual-guide-to-german-exams",
   "golden-visa-a-buyer-s-guide-in-new-delhi":
     "golden-visa:-a-buyer's-guide-for-investors-in-new-delhi",
   "korean-classes-enquiry-in-south-extension-new-delhi":
@@ -304,6 +305,7 @@ const HINDI_GERMAN_BLOG_SLUG =
 const HINDI_GERMAN_LEGACY_SLUG = HINDI_GERMAN_BLOG_SLUG.replace(/[?,]/g, "");
 
 export const LEGACY_BLOG_SLUG_REDIRECTS = Object.freeze({
+  "goethe,-testdaf-and-telc:-a-bilingual-guide-to-german-exams": "goethe-testdaf-telc-german-exam-guide",
   "golden-visa:-a-buyer's-guide-for-investors-in-new-delhi":
     "golden-visa-a-buyer-s-guide-in-new-delhi",
   "choosing-korean-classes-in-delhi:-what-to-clarify-before-you-enquire":
