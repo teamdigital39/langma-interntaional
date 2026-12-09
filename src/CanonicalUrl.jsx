@@ -17,6 +17,7 @@ import {
   LEGACY_BLOG_SLUG_REDIRECTS,
 } from "./legacyRouteRedirects.js";
 import { getBlogPublicSlug, getLocalBlogFallback } from "./blogFallbacks.js";
+import { getDecemberBlog } from "./decemberBlogs.js";
 import { getCourseLanguage } from "./courseLanguage.js";
 import { fetchAllLanguageCourses } from "./languageCourses.js";
 
@@ -155,6 +156,16 @@ export default function CanonicalUrl() {
         if (path.startsWith("/blog/")) {
           const slug = path.split("/").filter(Boolean).at(-1);
           if (!slug) return;
+          const decemberBlog = getDecemberBlog(slug);
+          if (decemberBlog) {
+            applyMetadata({
+              title: decemberBlog.seoTitle,
+              description: decemberBlog.description,
+              h1: decemberBlog.title,
+              image: decemberBlog.image,
+            }, path);
+            return;
+          }
           const contentSlug = BLOG_CONTENT_SLUG_ALIASES[slug] || slug;
           const localFallback = getLocalBlogFallback(slug);
           if (localFallback) {
