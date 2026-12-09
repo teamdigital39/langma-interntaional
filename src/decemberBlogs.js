@@ -1,5 +1,15 @@
-// SEO metadata for CMS posts 112–114; the public API does not expose these fields.
+// SEO metadata for December CMS posts; the public API does not expose these fields.
 export const DECEMBER_BLOGS = Object.freeze([
+  {
+    "id": 115,
+    "slug": "goethe-testdaf-telc-german-exam-guide",
+    "apiSlug": "goethe,-testdaf-and-telc:-a-bilingual-guide-to-german-exams",
+    "title": "Goethe, TestDaF & telc: A Bilingual Guide to German Exams",
+    "seoTitle": "Goethe, TestDaF & telc: A Bilingual Guide to German Exams",
+    "description": "Compare Goethe-Zertifikat, TestDaF and telc exam levels, formats and scoring in this English–German guide for students in India.",
+    "excerpt": "Compare Goethe-Zertifikat, TestDaF and telc exam levels, formats and scoring in this English–German guide for students in India.",
+    "image": "https://api.langmainternational.com/public/normal_images/1796809955.png"
+  },
   {
     "id": 112,
     "slug": "golden-visa-a-buyer-s-guide-in-new-delhi",
