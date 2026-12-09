@@ -1,6 +1,9 @@
 Options -MultiViews
 RewriteEngine On
 
+# Send the German exam guide CMS URL to its public canonical.
+RewriteRule ^blog(?:-detail)?/goethe,-testdaf-and-telc:-a-bilingual-guide-to-german-exams/?$ /blog/goethe-testdaf-telc-german-exam-guide/ [R=301,L,NE]
+
 # Map only the two December CMS slug variants to their public blog URLs.
 RewriteRule ^blog(?:-detail)?/golden-visa:-a-buyer's-guide-for-investors-in-new-delhi/?$ /blog/golden-visa-a-buyer-s-guide-in-new-delhi/ [R=301,L,NE]
 RewriteRule ^blog(?:-detail)?/choosing-korean-classes-in-delhi:-what-to-clarify-before-you-enquire/?$ /blog/korean-classes-enquiry-in-south-extension-new-delhi/ [R=301,L,NE]
