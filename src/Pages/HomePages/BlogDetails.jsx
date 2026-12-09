@@ -1,4 +1,5 @@
 import { containContentTables } from "../../responsiveContent.js";
+import { getDecemberBlog } from "../../decemberBlogs.js";
 import API_BASE from "../../config.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -126,6 +127,7 @@ const stripHtml = (value = "") =>
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
+  const decemberBlog = getDecemberBlog(slug);
   const isMandarinArticle = slug === MANDARIN_ARTICLE_SLUG;
   const isExamArticle = slug === TOPIK_ARTICLE_SLUG || isMandarinArticle;
   const isGermanIndiaArticle = slug === GERMAN_INDIA_ARTICLE.slug;
@@ -256,7 +258,7 @@ const BlogDetailPage = () => {
 
   return (
     <main className="langma-blog-ui blog-detail-ui min-h-screen bg-[#F6FAF9] text-[#0F2A44]">
-      {!savedArticle && !isCleanJlptArticle && <Helmet>
+      {!decemberBlog && !savedArticle && !isCleanJlptArticle && <Helmet>
         <title>{blog.title} | Langma International</title>
         <meta name="description" content={metaDescription} />
         <link rel="canonical" href={canonicalUrl} />
