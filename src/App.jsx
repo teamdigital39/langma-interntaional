@@ -566,16 +566,16 @@ function App({ PrerenderedHome } = {}) {
           <Route path="/eb5-usa" element={<LangmaEB5USAPage />} />
           <Route path="/indonesia-second-home-visa" element={<LangmaIndonesiaSecondHomeVisaPage />} />
           <Route path="/thailand-elite-visa" element={<LangmaThailandEliteVisaPage />} />
-          <Route path="/learn-german-language" element={withRelatedPrograms(<LearnGermanLanguage />)} />
-          <Route path="/learn-korean-language" element={withRelatedPrograms(<LearnKoreanLanguage />)} />
-          <Route path="/learn-japanese-language" element={withRelatedPrograms(<LearnJapaneseLanguage />)} />
-          <Route path="/learn-french-language" element={withRelatedPrograms(<LangmaFrenchCourse />)} />
-          <Route path="/learn-chinese-language" element={withRelatedPrograms(<LangmaChineseCourse />)} />
-          <Route path="/german-language-course" element={withRelatedPrograms(<NewLanguageLanding language="German" />)} />
-          <Route path="/korean-language-course" element={withRelatedPrograms(<NewLanguageLanding language="Korean" />)} />
-          <Route path="/japanese-language-course" element={withRelatedPrograms(<NewLanguageLanding language="Japanese" />)} />
-          <Route path="/french-language-course" element={withRelatedPrograms(<NewLanguageLanding language="French" />)} />
-          <Route path="/chinese-language-course" element={withRelatedPrograms(<NewLanguageLanding language="Chinese" />)} />
+          <Route path="/learn-german-language" element={<LearnGermanLanguage />} />
+          <Route path="/learn-korean-language" element={<LearnKoreanLanguage />} />
+          <Route path="/learn-japanese-language" element={<LearnJapaneseLanguage />} />
+          <Route path="/learn-french-language" element={<LangmaFrenchCourse />} />
+          <Route path="/learn-chinese-language" element={<LangmaChineseCourse />} />
+          <Route path="/german-language-course" element={<NewLanguageLanding language="German" />} />
+          <Route path="/korean-language-course" element={<NewLanguageLanding language="Korean" />} />
+          <Route path="/japanese-language-course" element={<NewLanguageLanding language="Japanese" />} />
+          <Route path="/french-language-course" element={<NewLanguageLanding language="French" />} />
+          <Route path="/chinese-language-course" element={<NewLanguageLanding language="Chinese" />} />
 
           <Route path="/translation-services" element={<TranslationServices />} />
           <Route path="/ecl" element={<ECLPage />} />
