@@ -133,8 +133,6 @@ const HomeLangma = lazy(() => import("./Pages/HomePages/Homepage"));
 const SuccessStories = lazy(() => import("./Pages/HomePages/SuccessStories"));
 const FAQ = lazy(() => import("./Pages/HomePages/FAQ"));
 import {
-  GOOGLE_ADS_ID,
-  GOOGLE_ANALYTICS_ID,
   GTM_ID,
   STANDALONE_LANDING_ROUTES,
 } from "./standaloneLandingRoutes";
@@ -387,27 +385,7 @@ function StandaloneLandingGtm() {
       document.head.appendChild(gtmScript);
     }
 
-    window.gtag = window.gtag || function gtag() {
-      window.dataLayer.push(arguments);
-    };
-
-    const existingAdsScript = document.querySelector(
-      `script[data-google-ads-id="${GOOGLE_ADS_ID}"]`
-    );
-    if (!existingAdsScript) {
-      const adsScript = document.createElement("script");
-      adsScript.async = true;
-      adsScript.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`;
-      adsScript.setAttribute("data-google-ads-id", GOOGLE_ADS_ID);
-      document.head.appendChild(adsScript);
-    }
-
-    if (!window.__langmaTrackingConfigured) {
-      window.gtag("js", new Date());
-      window.gtag("config", GOOGLE_ADS_ID);
-      window.gtag("config", GOOGLE_ANALYTICS_ID);
-      window.__langmaTrackingConfigured = true;
-    }
+    // The shared index.html already initializes the Google Ads and Analytics tag.
   }, []);
 
   return (
