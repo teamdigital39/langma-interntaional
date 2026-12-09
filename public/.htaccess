@@ -305,6 +305,7 @@ RewriteRule ^116/italian-language-summer-programme/?$ /course-details/online-ita
 RewriteRule ^43/baltic-languages-for-professionals/?$ /course-details/online-baltic-languages-course/baltic-languages-for-professionals/ [R=301,L,NE]
 RewriteRule ^186/korean-course-for-professionals/?$ /course-details/online-english-language-course/korean-course-for-professionals/ [R=301,L,NE]
 RewriteRule ^program/?$ /corporate-language-training/ [R=301,L,NE]
+RewriteRule ^programs/?$ /corporate-language-training/ [R=301,L,NE]
 RewriteRule ^87/spanish-language-summer-programme/?$ /online-spanish-language-courses/ [R=301,L,NE]
 RewriteRule ^143/mongolian-for-professionals-language-program/?$ /course-details/online-mongolian-classes/mongolian-for-professionals-language-program/ [R=301,L,NE]
 RewriteRule ^37/german-language-summer-programme/?$ /course-details/online-german-language-course/german-language-summer-programme/ [R=301,L,NE]
