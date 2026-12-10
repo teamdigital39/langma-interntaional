@@ -762,40 +762,24 @@ useEffect(() => {
       )}
 
       {slug === "online-chinese-language-course" && (
-        <>
-        <section className="w-full py-12 lg:py-16 bg-[#F7FAFC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-              <div className="flex justify-center lg:justify-start">
-                <div className="group relative w-full max-w-[420px] p-3 cursor-pointer">
-                  <img
-                    src="/images/chinese13.jpg"
-                    alt="Langma International — TOCFL Chinese Test Center accreditation"
-                    className="w-full h-auto rounded-xl shadow-lg border border-gray-200 bg-white transition-all duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:z-20 relative"
-                  />
-                </div>
-              </div>
-
-              <div className="text-center lg:text-left">
-                <h2 className="text-[24px] lg:text-[32px] font-bold text-gray-900 leading-snug mb-5">
-                  Achieve Global Recognition in Chinese with{" "}
-                  <span className="text-[#296166]">
-                    TOCFL at Langma International
-                  </span>
-                </h2>
-                <p className="text-gray-600 text-[16px] lg:text-[18px] leading-relaxed">
-                  Langma International is proud to be a recognized TOCFL Test Center in New Delhi.
-                  TOCFL is an internationally accepted benchmark for assessing Traditional Chinese
-                  language proficiency and is administered by Taiwan&apos;s authorized testing framework.
-                  This recognition enables Langma International to support learners seeking globally
-                  recognized certification for academic, professional, and immigration-related purposes
-                  while upholding the highest standards of language assessment and educational excellence.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-        </>
+        <RecognitionSlider slides={[
+  {
+    "id": "chinese-tocfl",
+    "titlePrefix": false,
+    "titleHighlight": "Achieve Global Recognition in Chinese with TOCFL at Langma International",
+    "description": "Langma International is proud to be a recognized TOCFL Test Center in New Delhi. TOCFL is an internationally accepted benchmark for assessing Traditional Chinese language proficiency and is administered by Taiwan's authorized testing framework. This recognition enables Langma International to support learners seeking globally recognized certification for academic, professional, and immigration-related purposes while upholding the highest standards of language assessment and educational excellence.",
+    "imageSrc": "/images/chinese13.jpg",
+    "imageAlt": "Langma International — TOCFL Chinese Test Center accreditation"
+  },
+  {
+    "id": "chinese-hsk",
+    "titlePrefix": false,
+    "titleHighlight": "HSK Test Centre at Langma International",
+    "description": "Langma International is proud to be an HSK Test Centre in New Delhi. The HSK (Hanyu Shuiping Kaoshi) assesses Mandarin Chinese proficiency. Students can use HSK results when applying to Chinese universities and scholarship programmes that accept them. At Langma, learners can prepare for HSK Levels 1–6 with structured Mandarin classes, guided practice and mock tests.",
+    "imageSrc": "/images/tocfl-chinese-test-center.png",
+    "imageAlt": "Langma International HSK Test Centre certificate"
+  }
+]} />
       )}
 
       {slug === "online-korean-language-courses" && (
