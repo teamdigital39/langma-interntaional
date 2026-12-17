@@ -1,0 +1,25 @@
+name: Langma SEO targeted release
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-seo-dec17.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the approved release
+        run: |
+          echo '06fc5c0c57b9e767348a33d260c64515db71dd7c89e7b3f9aeec704fc211d628  langma-seo-dec17-payload.zip' | sha256sum -c -
+          python3 -m zipfile -e langma-seo-dec17-payload.zip .
+      - name: Preflight, apply and verify approved production edits
+        run: python3 -u langma-seo-dec17/upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
