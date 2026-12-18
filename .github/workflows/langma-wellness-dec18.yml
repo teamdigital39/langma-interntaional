@@ -1,0 +1,30 @@
+name: Langma Wellness and Business Services targeted release
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-wellness-dec18.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the approved release
+        run: |
+          cat langma-wellness-dec18.part.aa langma-wellness-dec18.part.ab > langma-wellness-dec18.zip
+          echo '254d2d03feaf5dc654ecba9d91e8e52fe6f6a417856ff4d3c92bf3d2e9d27f26  langma-wellness-dec18.zip' | sha256sum -c -
+          python3 -m zipfile -e langma-wellness-dec18.zip .
+          echo '20d4573ed5731fe74d262c1014e605d555bf4cf5a97264e1c15ae4fd6597f117  wellness-origin-compare.py' | sha256sum -c -
+          cp wellness-origin-compare.py wellness-dec18/upload.py
+          echo '56081d89de13892c60b9f7bd4fc6656043db3e89ec150ddb00c1a7a3b641ba19  wellness-origin-policy.json' | sha256sum -c -
+          cp wellness-origin-policy.json wellness-dec18/policy.json
+      - name: Preflight and verify the targeted upload
+        run: python3 -u wellness-dec18/upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
