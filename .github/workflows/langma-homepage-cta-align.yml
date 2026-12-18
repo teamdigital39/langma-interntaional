@@ -1,0 +1,23 @@
+name: Langma homepage CTA alignment only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-homepage-cta-align.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and update only the homepage
+        run: |
+          echo 'f57b7c6273178802467c16ba2b42be5d3d052b0d9577e154738e99467de87869  homepage-cta-align.py' | sha256sum -c -
+          python3 -u homepage-cta-align.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
