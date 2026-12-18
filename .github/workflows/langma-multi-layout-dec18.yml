@@ -1,0 +1,24 @@
+name: Langma Multilanguage layout only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-multi-layout-dec18.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and deploy only Multilanguage
+        run: |
+          echo '06c43d9be16b7334efea57e208326205485f08b49bf82941fe384ac4758a8c00  multi-layout-assets.zip' | sha256sum -c -
+          echo '1f16ed91331e0ac3ad3e89aa76bea5c61b63164ea5661313ad2b7afa9ae3355f  multi-layout-upload.py' | sha256sum -c -
+          python3 -u multi-layout-upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
