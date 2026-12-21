@@ -1,0 +1,24 @@
+name: Langma public-page opt-in Clarity
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-clarity-public-dec21.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and deploy scoped Clarity assets
+        run: |
+          echo '49de3bf9936575e2a3ca79967e8b0e2b5f465b5a70e1b096daf4bab827dab372  clarity-public-dec21.zip' | sha256sum -c -
+          echo '91a0c75bf9b861c21b977cc1be867ad95152b62f6a0cc733f32b686bc17e66a9  clarity-public-dec21-upload.py' | sha256sum -c -
+          python3 -u clarity-public-dec21-upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
