@@ -1,0 +1,40 @@
+name: Langma safe robots merge only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-safe-robots-dec21.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and update only robots.txt
+        run: |
+          python3 -u - <<'PY'
+          import ftplib,io,os,hashlib
+          old=b'User-agent: *\nAllow: /\nDisallow: /cgi-bin/\n\nSitemap: https://www.langmainternational.com/sitemap.xml\n'
+          new=b'# Cloudflare adds the managed crawler rules and Content-Signal on the public host.\n# Keep /payment/ crawlable so search engines can read its noindex directive.\nUser-agent: *\nAllow: /\nDisallow: /cgi-bin/\n\nSitemap: https://www.langmainternational.com/sitemap.xml\n'
+          with ftplib.FTP_TLS(os.environ['FTP_SERVER'],timeout=30) as ftp:
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD']);ftp.prot_p();ftp.cwd('/public_html')
+              def read(n):
+                  b=io.BytesIO();ftp.retrbinary('RETR '+n,b.write);return b.getvalue()
+              def write(b):ftp.storbinary('STOR robots.txt',io.BytesIO(b))
+              sha=lambda n:hashlib.sha256(read(n)).digest()
+              guard={n:sha(n) for n in ('index.html','sitemap.xml','.htaccess','payment/index.html')}
+              actual=read('robots.txt');assert actual==old,'Origin robots baseline changed; no write'
+              try:
+                  write(new);assert read('robots.txt')==new
+                  assert all(sha(n)==h for n,h in guard.items())
+              except Exception:
+                  write(actual);assert read('robots.txt')==actual;print('Original robots restored');raise
+              print('Only robots.txt updated; guarded files unchanged.')
+          PY
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
