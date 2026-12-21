@@ -1,0 +1,24 @@
+name: Langma Clarity popup theme and settings only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-clarity-popup-theme-dec21.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and deploy scoped Clarity assets
+        run: |
+          echo 'e2a75b09c01fed045cf55c9e2cab3ac7cb8529e3b0b9284095060bff8fa675a8  clarity-popup-theme.zip' | sha256sum -c -
+          echo '17ac910454c20be381efbc6fec15e693e0520e21569dd6b00fafd29597263754  clarity-popup-theme-upload.py' | sha256sum -c -
+          python3 -u clarity-popup-theme-upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
