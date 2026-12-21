@@ -1,0 +1,24 @@
+name: Langma Clarity popup and Japanese footer only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-clarity-popup-footer-dec21.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and deploy scoped Clarity assets
+        run: |
+          echo '8070a483a7e7c1e4725784edd48799ffcc41237b1fec750e9d8877fac75b72dd  clarity-popup-footer.zip' | sha256sum -c -
+          echo '42265a57276f83e59db0f4d7926647785fbfd0dd67a66c52d3cc29cf02c8b29c  clarity-popup-footer-upload.py' | sha256sum -c -
+          python3 -u clarity-popup-footer-upload.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
