@@ -1,0 +1,54 @@
+name: Langma homepage header newline only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-home-header-dec21.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and update only the homepage
+        run: |
+          python3 -u - <<'PY'
+          import re,os,io,ftplib,hashlib,sys
+          from pathlib import Path
+          clean=lambda b: re.sub(rb'<script[^>]*src=["\']https://static\.cloudflareinsights\.com/[^<]*</script>[\r\n]*',b'',b)
+          def decode_email(raw):
+           data=bytes.fromhex(raw.decode());return bytes(x^data[0] for x in data[1:])
+          base_clean=clean
+          def clean(b):
+           b=base_clean(b)
+           b=re.sub(rb'<script data-cfasync="false" src="/cdn-cgi/scripts/[^"/]+/cloudflare-static/email-decode\.min\.js"></script>',b'',b)
+           b=re.sub(rb'/cdn-cgi/l/email-protection#([0-9a-f]+)',lambda m:b'mailto:'+decode_email(m[1]),b)
+           return re.sub(rb'<span class="__cf_email__" data-cfemail="([0-9a-f]+)">\[email&#160;protected\]</span>',lambda m:decode_email(m[1]),b)
+
+          a=b'}</style>\\n<style id="langma-home-reach-insights-spacing">'
+          b=b'}</style>\n<style id="langma-home-reach-insights-spacing">'
+          expected='d643d4ee4fa026536bf453d2ebf44f1fac8ba6d006a24d5dde8ed4e79aa85ece'
+          with ftplib.FTP_TLS(os.environ['FTP_SERVER'],timeout=30) as ftp:
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD']);ftp.prot_p();ftp.cwd('/public_html')
+              def read(n):
+                  buf=io.BytesIO();ftp.retrbinary('RETR '+n,buf.write);return buf.getvalue()
+              def write(data):ftp.storbinary('STOR index.html',io.BytesIO(data));assert read('index.html')==data
+              names=('sitemap.xml','robots.txt','.htaccess','payment/index.html','multilanguage/index.html')
+              sha=lambda data:hashlib.sha256(data).hexdigest()
+              baseline={n:sha(read(n)) for n in names};old=read('index.html')
+              assert sha(clean(old))==expected and old.count(a)==1,'Homepage baseline differs; no upload'
+              new=old.replace(a,b,1);assert new.replace(b,a,1)==old
+              assert read('index.html')==old
+              try:
+                  write(new);assert all(sha(read(n))==h for n,h in baseline.items())
+              except Exception:
+                  write(old);print('Restored original homepage');raise
+              print('Fixed only the stray homepage newline; guarded files unchanged.')
+          PY
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
