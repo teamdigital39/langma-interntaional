@@ -1,0 +1,86 @@
+name: Langma three December admin posts
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-three-admin-blogs-dec22.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish only the three clean routes and sitemap additions
+        run: |
+          echo '56b5ac7c3e78fadeacb3d8ddefbd639794015e1e8a24181740aeec43c2ac5d80  dec22-three-admin-blogs.zip ' | sed 's/ $//' | sha256sum -c -
+          python3 -u - <<'PY'
+          POLICY={'files': {'sitemap.xml': 'd2047a07ab26161d6a9fd826d6604957697a38a5807cf6b62907c85ecff7fdc3', 'blog/index.html': '4f16851c92b1d868cb30d22ecc579ac383007cafea1b50da48e1201f0d6114de', 'blog/study-abroad-consultants-near-me-scholarships-in-gurgaon/index.html': '7b7a00df734534ab2c0c18117f8a463783e6810818b43a315cfc78524d96d8d6', 'blog/overseas-consultants-for-jobs-interview-guide-in-noida/index.html': 'b034f4d7ec1f7022faaa4a0e069b8db080b07a5775b010c8d25ab92403d1b2a6', 'blog/german-classes-in-new-delhi-a-speaking-buyer-s-guide/index.html': '6a76b5577bcad2623b7c1cb98707a14570a9373f0d15eadf545b7e91d0f40bf5'}, 'bloglist': '87c038da2d926f5d93fb83ed88b8dccfb9f79a8d58fef15f2a054bfe0584f639', 'sitemap': '368d31ac46d2bc87d20f1c0d79606fac2926f9856f5308f9fb42425acc17c389', 'routes': {'blog/study-abroad-consultants-near-me-scholarships-in-gurgaon/index.html': 'https://www.langmainternational.com/blog/study-abroad-consultants-near-me-scholarships-in-gurgaon/', 'blog/overseas-consultants-for-jobs-interview-guide-in-noida/index.html': 'https://www.langmainternational.com/blog/overseas-consultants-for-jobs-interview-guide-in-noida/', 'blog/german-classes-in-new-delhi-a-speaking-buyer-s-guide/index.html': 'https://www.langmainternational.com/blog/german-classes-in-new-delhi-a-speaking-buyer-s-guide/'}, 'redirects': {'study-abroad-consultants-near-me:-scholarship-guidance-for-gurgaon': 'study-abroad-consultants-near-me-scholarships-in-gurgaon', 'overseas-consultants-for-jobs:-an-interview-guide-for-noida-applicants': 'overseas-consultants-for-jobs-interview-guide-in-noida', "german-classes-in-delhi:-a-speaking-buyer's-guide": 'german-classes-in-new-delhi-a-speaking-buyer-s-guide'}}
+          import os,io,ftplib,ssl,zipfile,hashlib,re,json,subprocess,time
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          archive='dec22-three-admin-blogs.zip'
+          with zipfile.ZipFile(archive) as z:
+              values={k:z.read(k) for k in z.namelist()}
+          assets=sorted(set(values)-set(POLICY['files']))
+          assert assets and all(re.fullmatch(r'assets/[\w@ .()-]+\.[A-Za-z0-9]+',n) for n in assets),assets
+          assert all(sha(values[n])==v for n,v in POLICY['files'].items())
+          base='https://www.langmainternational.com'
+          with ftplib.FTP_TLS(os.environ['FTP_SERVER'],timeout=25,context=ssl.create_default_context()) as f:
+              f.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD']);f.prot_p();f.cwd('/public_html')
+              def read(n):
+                  b=io.BytesIO();f.retrbinary('RETR '+n,b.write);return b.getvalue()
+              def optional(n):
+                  try:return read(n)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'):raise
+                      return None
+              def write(n,b):
+                  f.storbinary('STOR '+n,io.BytesIO(b));assert read(n)==b,n
+              def ensure(n):
+                  try:f.mkd(n)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'):raise
+              listing='blog/index.html'; sitemap='sitemap.xml'; parser='.htaccess'
+              originals={n:read(n) for n in [listing,sitemap,parser]}
+              assert sha(originals[listing])==POLICY['bloglist'],'Blog index origin baseline changed'
+              assert sha(originals[sitemap])==POLICY['sitemap'],'Sitemap origin baseline changed'
+              for n in POLICY['routes']:
+                  originals[n]=optional(n);assert originals[n] in (None,values[n]),'Existing article differs: '+n
+              old=originals[parser]; start=re.search(rb'^RewriteEngine[ \t]+On[^\r\n]*(?:\r?\n)',old,re.I|re.M);assert start,'No safe Apache insertion point'
+              extension=b'# Canonical paths for the three December admin posts.\n'+''.join(f'RewriteRule ^blog(?:-detail)?/{re.escape(raw)}/?$ /blog/{slug}/ [R=301,L,NE]\n' for raw,slug in POLICY['redirects'].items()).encode(); assert extension not in old
+              new_parser=old[:start.end()]+extension+old[start.end():]
+              for n in assets:
+                  prev=optional(n)
+                  if prev is None:write(n,values[n])
+                  else:assert prev==values[n],'Immutable asset differs: '+n
+              print(f'Assets checked: {len(assets)}',flush=True)
+              assert all(optional(n)==v for n,v in originals.items()),'Concurrent live change detected'
+              changed=[]
+              def change(n,data):changed.append(n);write(n,data)
+              def public(path):
+                  return subprocess.check_output(['curl','-fsS','--retry','2','--max-time','15',path+'?verify-three='+str(time.time_ns())])
+              try:
+                  for n,u in POLICY['routes'].items():
+                      ensure(n.rsplit('/',1)[0]);change(n,values[n]);b=public(u);assert f'<link rel="canonical" href="{u}"'.encode() in b,u
+                  change(parser,new_parser)
+                  from urllib.parse import quote
+                  for raw,slug in POLICY['redirects'].items():
+                      u=base+'/blog/'+quote(raw,safe='')+'/'
+                      stat=subprocess.check_output(['curl','-sS','--max-time','12','-o','/dev/null','-w','%{http_code} %{redirect_url}',u]).decode();assert stat=='301 '+base+'/blog/'+slug+'/', (u,stat)
+                  change(listing,values[listing]);assert b'/assets/index-DUi-P95M.js' in public(base+'/blog/')
+                  assert read(sitemap)==originals[sitemap],'Concurrent sitemap change'
+                  change(sitemap,values[sitemap]);assert public(base+'/sitemap.xml')==values[sitemap]
+              except Exception:
+                  for n in reversed(changed):
+                      if originals[n] is None:
+                          if optional(n) is not None:f.delete(n)
+                      else:write(n,originals[n])
+                  print('Rolled back changed public files.',flush=True);raise
+              print('Three new routes, three exact redirects, blog index, and additive sitemap verified.',flush=True)
+          PY
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
