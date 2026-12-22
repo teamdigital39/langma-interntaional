@@ -1,0 +1,61 @@
+name: Langma two admin blog routes and sitemap only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-admin-blogs-dec22.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and update only the homepage
+        run: |
+          echo 'a7ee29d5e005ca33c4b032a8ac34729d4cf588ebbc18d9523caa30341e2c1dd1  dec22-admin-blog-release.zip' | sha256sum -c -
+          python3 -u - <<'PY'
+          POLICY={'base': '2b824f3d82f18cca005a666d0585dc3c17b1ad6362ee8beae307a9219535a9a2', 'files': {'blog/diwali-and-chinese-new-year/index.html': 'd97327f409a8635cd62d89cfdba80df91750f3abf2b64fc7ac98e182d561c7d2', 'blog/china-medical-universities-directory/index.html': 'bd2228a25f5f7e009ea6adf6fbd7ce8dacce5b6f33d849b39176a43caae05e9d', 'sitemap.xml': '368d31ac46d2bc87d20f1c0d79606fac2926f9856f5308f9fb42425acc17c389'}}
+          import ftplib,io,os,hashlib,subprocess,time,zipfile
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          NAMES=['blog/diwali-and-chinese-new-year/index.html','blog/china-medical-universities-directory/index.html','sitemap.xml']
+          with zipfile.ZipFile('dec22-admin-blog-release.zip') as z:
+              assert sorted(z.namelist())==sorted(NAMES);files={n:z.read(n) for n in NAMES}
+          assert all(sha(v)==POLICY['files'][n] for n,v in files.items())
+          base='https://www.langmainternational.com'
+          with ftplib.FTP_TLS(os.environ['FTP_SERVER'],timeout=25) as ftp:
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD']);ftp.prot_p();ftp.cwd('/public_html')
+              def read(n):
+                  buf=io.BytesIO();ftp.retrbinary('RETR '+n,buf.write);return buf.getvalue()
+              def write(n,b):
+                  ftp.storbinary('STOR '+n,io.BytesIO(b));assert read(n)==b,n
+              old=read('sitemap.xml'); assert sha(old)==POLICY['base'],'Current sitemap changed, no writes'
+              for n in NAMES[:2]:
+                  try: existing=read(n)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'):raise
+                  else: assert existing==files[n],'Existing article content differs: '+n
+              guards={p:sha(read(p)) for p in ['index.html','robots.txt','.htaccess','blog/index.html','payment/index.html']}
+              for n in NAMES[:2]:
+                  folder=n.rsplit('/',1)[0]
+                  try:ftp.mkd(folder)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'):raise
+                  write(n,files[n]);print('Uploaded new route: '+n,flush=True)
+              for n in NAMES[:2]:
+                  url=base+'/'+n.removesuffix('index.html')
+                  served=subprocess.check_output(['curl','-fsS','--retry','2','--max-time','15',url+'?blog-verify='+str(time.time_ns())]);assert ('<link rel="canonical" href="'+url+'"').encode() in served and b'Introduction' in served,'Public route did not match: '+url
+                  print('Public route returned 200 and self-canonical: '+url,flush=True)
+              assert all(sha(read(p))==h for p,h in guards.items())
+              assert read('sitemap.xml')==old,'Concurrent update to sitemap; leaving it alone'
+              try:write('sitemap.xml',files['sitemap.xml'])
+              except Exception:
+                  write('sitemap.xml',old);print('Restored original sitemap.',flush=True);raise
+              print('Sitemap updated only after both new public routes verified.',flush=True)
+          PY
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
