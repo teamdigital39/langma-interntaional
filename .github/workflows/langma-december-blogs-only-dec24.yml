@@ -1,0 +1,55 @@
+name: Langma December blogs only
+on:
+  push:
+    branches: [standalone-targeted-once]
+    paths: ['.github/workflows/langma-december-blogs-only-dec24.yml']
+permissions:
+  contents: read
+concurrency:
+  group: langma-standalone-targeted-once
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload only December blog repair
+        run: |
+          echo '56b5ac7c3e78fadeacb3d8ddefbd639794015e1e8a24181740aeec43c2ac5d80  dec22-three-admin-blogs.zip ' | sed 's/ $//' | sha256sum -c -
+          python3 -u - <<'PY'
+          import base64,zlib,hashlib
+          packed=(
+              b'eNq1WGtz28YV/a5fgXGaWSACQbwBUsW4tqNMPePXSMp0GonR7FOEBQIoAOphVf+9dxcLkJDSxOOm+kCB2N17zz33ufz08d3bN//MHpDIC96ipfGA2rzjG1w7d5sCviPmu2GC3QQTP/Zij8V4IVjqxy'
+              b'yO3XARJfEiwUGKo9RNqIhJ7C/gIY04FSIRjAbINhApqqt5XjJ+56y7XmwovDiNPLrwicfSOKUkcJnvc0qjZIFpkAYuyMGCY49ELsNhyj3f9YTLYs8LGR/Ftt2W3c8waSrMZrQq223R4bJrZyXHzWzD'
+              b'Zy1dVwVu2nVet7O8nF1tmytclU/wJASMdJlIgjAKQjCWutRLPS8RKQ7jIEkDHqeem3opCQMceBEVNEkjP2SLmKUsHvFUN7xpOW4nWETVzD5XROrveHOT81uAkTMu8ZRVzvATNMQNQhGyhFNPJK7vC4'
+              b'xxiF3uxguSMuKmLgGPREkSEddzacr8CJOFH7oB84iPd2iueLPB5YwWuG25Mr8E3YwX63yGZ23N8XVeXs3I9p43s7YH9QRLjJOYRKCLUMz82A9IQj1KFmkCELwwSly8CJIAPONFHDMRhRFJ+MJjrghd'
+              b'IiL0qMEUedtJgWlC3SBl2GcLPxYRWwSCAL0sTcE2SgVZCAiBlEWp4MKLhI/dKCSCu1EaijhYSON0kEpxQZyywMM0jJlPaJpAwAqPuixZxG4sMPWllkUagarATcVCkNAPgS9KvQTiTIlrqm2nw//PDK'
+              b'p119Xtcj6/vb11ClxebbDyf4m7vCpx4dBqM//f9P25YffVeL9R258Zll+N9Zt0qaBtOMsbTjtdF//AR8t9JykxuKRcsaK9JWF/q6cldb/L+nIGRj5lXi4q6me4roucyhMSxbf5DzC8eM6mYnL5jEqk'
+              b'qXwB6r7FBejx8SDf1FXTGVVr55UtOrCA2G1b2F/yWvYre43btXzXcPtzW5V2uyV1U1HetnaXb7hNcMvj8KBd46zAG8KwQZb6jAMv/Sg2ieWs+R3Lr3jbmdYBbug6v+EZYpz6/qxbN5zPMNsAZBlMrQ'
+              b'Oq0cFt3q0NDcL5Ja9/gv+mPmoZuDW+LA8M+LvBxZa32cP18ovTQG00ry0DWDaujbw0vjgl3nBZFE3r8UAy07VZC/ZyZsKz2R+2ZvL5k2rT57pLryxL7Qdq+mMGLpmBi8JsuCO2RbHBHV2bDepX5+cX'
+              b't38zHNOarQ4vnPNXs1/w7Is7W6wOkV32gEoJqN9t2f3/UQOIBa40nPNyZWXZTX/IvpHHnmBzZGVuTYAo2c++Jk/RAePCgFAsIdlMq+fuO+NjWdwbDe+ae1CTdzkujLM3n4Z9cNrgTVM1rWN84BDPeu'
+              b'ttAwBaA/CR+xpsMM7enRqwnAsIf3nKUeKlAbgDqHUnjWgAGTc9O9Ta1ZasDznnp7NPlyDFlDEFjSLzIxtAdPyuyyAaHQqu7fgl2IAhlS71kmRgkAS4dmKVaGewFtVBXWxoXRbhwlvEoQMBzJx6fRc4'
+              b'LafbhoMTAL1T8g7tBPI7ygG4edYjOpY82MabkRn1wnqms6hablqTt7kYaMiyYAk85C2fbKgb8Jcp0FvtAiDjdN8HAoPfmWEOZD7oh8d5YB0ZZTU4RL/mzEG2KLbtOjtrtnwKRhLstAXntRn9oA88M/'
+              b'o1hNWxegT1X2Pi1CZetHx6CuJm24AhB31ej3EoE1n0W4UDyZ+XZtU6vLzJm6o8RzIqfj49Pvnw6v0xWtlPlz69Oj39x8eTHyFbj4T0andZm/KR3jITzestgXp8qbpZD1fmgCoS5Z7jSJZXzut7IPDt'
+              b'R3VaBjnJS9zcm+jk+OzEQIelTRxFsnWkTSHOFe9Uwpo72VXdZ9xEvoxMfUjrfkq3zgGVapc1FHJJyxMGIYjKqjParjG55bQdbrpWcmmiKHKRtXweVVrnh6rkI0BlgwnW7OcgSKtGg0/PPvYG75FCLO'
+              b'tIlyptQZYRuxylcmhwDX9mtHA21/9/c2V1h86WPbsBHRl6gs0m960jo4bWz5sMwTaYUKGTISWoanKIP1xAMymX2s5d5T7Xemwty+6lrB7VWc2OLOKjmOGErOZDAR9n9JWNXsOzofBq1Yas5kVecoOu'
+              b'Za1k6L/L1ij2ZQ/zOog+7R9/X+5o2iBAT+irnSd2+spVthfcQzTsr0tJpgw2e9fGbHR815NggANzWnCD5ULAYLSUMab0XG1xw36bcxPtudMGfKTqWqe76+BLje83vOzmkx2yL2A6eWn1DqoKlu3Qat'
+              b'9BhMjAyqClw6TWyH5O0K8nXGXJcQmb+blx0a0OP5bnv140F+XqB/Pl8qJ5eVFayAaRMBU5b/8NH+9HSpREG32ojBZu1sarGtM1B2PkoqzldQW1vncAdDDIHHiZEfSd8QaXVQn9s4D47NatYqGDo2o+'
+              b'Mn7klG8IdGA1KIGUFpi4KNEhQs5nEAndQ+M+2QLLv8pAA6wwAHbQPKyX8wdAyVuKa242+NZ6nL/8i9EP7w9tsb16nBvnJ1ngevY7+8PxCiQrALDVlsuTMBlH9t0gAnWZVgxK4dEQrqNxKo/hONClrN'
+              b'7g5hqyD746yk2mNP74Dtxm9AXbGBUoCF4k24XImw20QJjpr3lpFPwK0/ueKF3a97OkYOe9lmX/7zBIIl+mCgpZRCM/wHD39z3MmI9TTki08EQcM8bhXuuyFHsJWQRhSjnxYGcgRMTjKJYXZoixd73u'
+              b'AaQBHNLrIax7x8LkfamLjMSyVDEBFDHTWh2OxBzKtb2l5Wqalv2MuEvGuuE3+0l4sFcr5ZqRt6rYL4civ8vDaWfWVCl52bjJRm83m22HCYSPUv08VYc55VU/EUNg02vO4OJW8NLUo+3j89Fjb8rdg/'
+              b'9kxB2Tc4wpG8GwBeNZA2kOVf5mKF/QcjogfihjuqZl56uxH/WvgAGGO2wt9Q4H7meSaChfA0NqfTzWh58po2qvk+k2urv3OMruSyiW9bYzzxFAlLVnJtpT+W+mZmR48tW3Db6byZkLvngRsqXwQ/RS'
+              b'Dcv3/d0nQ4eyzanBTH5cltJ67bTJWNvTtf2tmj2wNu2iQ2N2mhZaLkzCc2R71rkL89LI0S5KjkimKdiO5Uygv0LnuAYWiuwFHUrUCwOAi+zFw/bxBRpzX+Ii9nZEoFX0mWDvkmIXjqKpNgbQJ8cBtW'
+              b'bo6+i/tlXHJ3Z/ZSWa2r/NZOs7RH2hQ4dKrKlEQXHOELJgDU2OQELCleMPna19ve9d5e8KPuaM38xLuCPKF7fw8f2DvKFdSpYeje8fBtiXIAvSZbuyHLgK9+Vz10XgsoCgHkPyTW2QJEjUtmFubblv'
+              b'R+deou3mNB01RBLX99q9DPsEM7PKJePvZ+/fyRtd32Snk8KeM4cpSEfNOOIMwAma6xuxKu6zH3/OZ58W0Xvnc4skAh1gE5OeGaDA63EGTHg+9UxKg36pET5DPMxrGvE4OA2Ip4j2J0VrrI7DoYO9Kf'
+              b'Y37kdj6W64+vGHmZpG69lwO52cdOGebBo27iqm3CebqdorIGYKLqvY9CamKvxQ3/a1WAfT6yY6qQp5qyQY2pfGOXRg9TvD9BJ5tJu49fkzNZjoua7/feTN+9Nd97Zla9QTrt3/fMIYXHChkA8u638z'
+              b'eHZf/Q8u6zi1'
+          )
+          code=zlib.decompress(base64.b64decode(packed))
+          assert hashlib.sha256(code).hexdigest()=='1934cd4cd5abbe8ce0311615a1c9375f3d4d98fc72465175b937fcf1ef520313'
+          exec(compile(code,"blog-only-release.py","exec"))
+          PY
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
