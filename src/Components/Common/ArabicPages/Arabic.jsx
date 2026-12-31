@@ -9,7 +9,6 @@ import { ChevronLeft, ChevronRight, Calendar, Check } from "lucide-react";
 import "swiper/css";
 import CTASection from "../CTASection";
 import FAQ from "../../../Pages/HomePages/FAQ";
-import GermanCourseFaq from "../../../Pages/HomePages/GermanCourseFaq";
 import ConnectedSection from "../../../Pages/HomePages/ConnectedSection";
 import ArabicProgramSection from "./ArabicProgramSection";
 import ArabicCoursesSlider from "./ArabicCoursesSlider";
@@ -1044,7 +1043,7 @@ useEffect(() => {
         buttonText="Start Your Journey Today"
       />
     
-      {pathname.replace(/\/+$/, "") === "/online-german-language-course" ? <GermanCourseFaq /> : <FAQ language={languageData?.title || "Arabic"} />}
+      <FAQ language={languageData?.title || "Arabic"} />
       <ConnectedSection />
       <PopupForm open={open} onClose={() => setOpen(false)} />
       </div>
