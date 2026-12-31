@@ -11,7 +11,6 @@ import {
   fallbackMetadata,
 } from "../src/seo.js";
 import { getLanguageFaqs, getSectionFaqs } from "../src/languageFaqs.js";
-import germanCourseFaqs from "../src/Pages/HomePages/germanCourseFaqs.json" with { type: "json" };
 import {
   GTM_ID,
   STANDALONE_LANDING_ROUTES,
@@ -608,7 +607,6 @@ function languageNameFor(path, metadata) {
 }
 
 function faqsForRoute(path, metadata) {
-  if (path === "/online-german-language-course") return germanCourseFaqs;
   const languageName = languageNameFor(path, metadata);
   if (languageName) return getLanguageFaqs(languageName);
   const sectionName = SECTION_FAQ_ROUTES[path];
